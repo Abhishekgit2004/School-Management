@@ -1,0 +1,61 @@
+services:
+  server:
+    build:
+      context: ./server
+      target: production
+    image: school-management-erp-server:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}-staging
+    env_file: .env.staging
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid
+    ports:
+      - "${SERVER_BIND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/api/v1/operations/readiness"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    networks: [school-erp-staging]
+
+  worker:
+    build:
+      context: ./server
+      target: production
+    image: school-management-erp-server:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}-staging
+    env_file: .env.staging
+    command: ["node", "dist/worker.js"]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid
+    security_opt: ["no-new-privileges:true"]
+    networks: [school-erp-staging]
+
+  client:
+    build:
+      context: ./client
+      target: production
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-School Management ERP Staging}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL}
+        VITE_SOCKET_PATH: ${VITE_SOCKET_PATH:-/socket.io}
+        VITE_DEFAULT_LANGUAGE: ${VITE_DEFAULT_LANGUAGE:-en}
+        VITE_SUPPORTED_LANGUAGES: ${VITE_SUPPORTED_LANGUAGES:-en,hi,mr}
+        VITE_ENABLE_PWA: ${VITE_ENABLE_PWA:-true}
+        VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    image: school-management-erp-client:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}-staging
+    restart: unless-stopped
+    ports:
+      - "${CLIENT_BIND_PORT:-8080}:80"
+    security_opt: ["no-new-privileges:true"]
+    networks: [school-erp-staging]
+
+networks:
+  school-erp-staging:
+    driver: bridge

@@ -1,0 +1,1 @@
+import { createScopedCrudController } from '../masterData/scopedCrud.controller.js';import { holidayService } from './holiday.service.js';const c=createScopedCrudController(holidayService,'holiday');export const listHolidays=c.list;export const getHoliday=c.get;export const createHoliday=c.create;export const updateHoliday=c.update;export const archiveHoliday=c.archive;

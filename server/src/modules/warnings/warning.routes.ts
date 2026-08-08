@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { idParamsSchema } from '../masterData/masterData.validation.js';
+import { acknowledge, create, get, list, resolve, review, summary } from './warning.controller.js';
+import { warningAcknowledgeSchema, warningCreateSchema, warningQuerySchema, warningResolveSchema, warningReviewSchema } from './warning.validation.js';
+export const warningRouter=Router();warningRouter.use(authenticate);
+warningRouter.get('/reports/summary',requirePermissionCode('warning.view'),validateRequest({query:warningQuerySchema}),asyncHandler(summary));
+warningRouter.get('/',requirePermissionCode('warning.view'),validateRequest({query:warningQuerySchema}),asyncHandler(list));
+warningRouter.post('/',requirePermissionCode('warning.create'),validateRequest({body:warningCreateSchema}),asyncHandler(create));
+warningRouter.get('/:id',requirePermissionCode('warning.view'),validateRequest({params:idParamsSchema}),asyncHandler(get));
+warningRouter.post('/:id/review',requirePermissionCode('warning.review'),validateRequest({params:idParamsSchema,body:warningReviewSchema}),asyncHandler(review));
+warningRouter.post('/:id/acknowledge',requirePermissionCode('warning.acknowledge'),validateRequest({params:idParamsSchema,body:warningAcknowledgeSchema}),asyncHandler(acknowledge));
+warningRouter.post('/:id/resolve',requirePermissionCode('warning.resolve'),validateRequest({params:idParamsSchema,body:warningResolveSchema}),asyncHandler(resolve));

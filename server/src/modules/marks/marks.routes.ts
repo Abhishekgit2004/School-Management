@@ -1,0 +1,15 @@
+import{Router}from'express';import{authenticate}from'../../middlewares/authentication.middleware.js';import{spreadsheetUpload}from'../../middlewares/fileUpload.middleware.js';import{requirePermissionCode}from'../../middlewares/permissionCode.middleware.js';import{validateRequest}from'../../middlewares/validation.middleware.js';import{asyncHandler}from'../../utils/asyncHandler.js';import{idParamsSchema,objectIdSchema}from'../masterData/masterData.validation.js';import{correction,correctionList,correctionReview,create,get,importFile,list,lock,save,submit,template,verify}from'./marks.controller.js';import{bulkMarksSchema,correctionRequestSchema,createMarksheetSchema,marksListQuerySchema,reviewCorrectionSchema}from'./marks.validation.js';import{z}from'zod';
+const markParams=z.object({studentMarkId:objectIdSchema});
+export const marksRouter=Router();marksRouter.use(authenticate);
+marksRouter.get('/',requirePermissionCode('marks.view'),validateRequest({query:marksListQuerySchema}),asyncHandler(list));
+marksRouter.post('/',requirePermissionCode('marks.enter'),validateRequest({body:createMarksheetSchema}),asyncHandler(create));
+marksRouter.get('/corrections',requirePermissionCode('marks.correct'),validateRequest({query:marksListQuerySchema}),asyncHandler(correctionList));
+marksRouter.post('/corrections/:id/review',requirePermissionCode('marks.correct.approve'),validateRequest({params:idParamsSchema,body:reviewCorrectionSchema}),asyncHandler(correctionReview));
+marksRouter.post('/student-marks/:studentMarkId/corrections',requirePermissionCode('marks.correct'),validateRequest({params:markParams,body:correctionRequestSchema}),asyncHandler(correction));
+marksRouter.get('/:id',requirePermissionCode('marks.view'),validateRequest({params:idParamsSchema}),asyncHandler(get));
+marksRouter.put('/:id/entries',requirePermissionCode('marks.enter'),validateRequest({params:idParamsSchema,body:bulkMarksSchema}),asyncHandler(save));
+marksRouter.post('/:id/submit',requirePermissionCode('marks.enter'),validateRequest({params:idParamsSchema}),asyncHandler(submit));
+marksRouter.post('/:id/verify',requirePermissionCode('marks.verify'),validateRequest({params:idParamsSchema}),asyncHandler(verify));
+marksRouter.post('/:id/lock',requirePermissionCode('marks.lock'),validateRequest({params:idParamsSchema}),asyncHandler(lock));
+marksRouter.get('/:id/import-template',requirePermissionCode('marks.import'),validateRequest({params:idParamsSchema}),asyncHandler(template));
+marksRouter.post('/:id/import',requirePermissionCode('marks.import'),spreadsheetUpload,validateRequest({params:idParamsSchema}),asyncHandler(importFile));

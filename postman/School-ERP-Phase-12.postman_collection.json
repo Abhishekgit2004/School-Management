@@ -1,0 +1,908 @@
+{
+  "info": {
+    "_postman_id": "2b496678-2fd5-4b9e-a468-0eb6957cf7b2",
+    "name": "School ERP Phase 12",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Phase 12 dashboards, reports, approvals, audit and readiness flows."
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Principal Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{principalEmail}}\",\n  \"password\": \"{{principalPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login successful',()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('principalToken',pm.response.json().data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teacher Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{teacherEmail}}\",\n  \"password\": \"{{teacherPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set('teacherToken',pm.response.json().data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/request-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "request-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{parentMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set('parentChallengeId',pm.response.json().data.challengeId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "verify-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeId\": \"{{parentChallengeId}}\",\n  \"otp\": \"{{parentOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set('parentToken',pm.response.json().data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Dashboards",
+      "item": [
+        {
+          "name": "Principal Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboards"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Principal dashboard',()=>pm.expect(pm.response.json().data.kind).to.eql('principal'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teacher Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboards"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher dashboard',()=>pm.expect(pm.response.json().data.kind).to.eql('teacher'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboards?studentId={{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboards?studentId={{studentId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Parent dashboard',()=>pm.expect(pm.response.json().data.kind).to.eql('parent'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Reports",
+      "item": [
+        {
+          "name": "Report Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "catalog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Preview Student Strength",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "preview"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportKey\": \"student_strength\",\n  \"filters\": {\n    \"branchId\": \"{{branchId}}\",\n    \"academicYearId\": \"{{academicYearId}}\"\n  },\n  \"limit\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Queue Excel Export",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/exports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "exports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportKey\": \"student_attendance\",\n  \"format\": \"xlsx\",\n  \"filters\": {\n    \"branchId\": \"{{branchId}}\",\n    \"academicYearId\": \"{{academicYearId}}\",\n    \"fromDate\": \"2026-06-01\",\n    \"toDate\": \"2026-08-31\"\n  },\n  \"background\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Export accepted',()=>pm.response.to.have.status(202));",
+                  "pm.environment.set('reportExportId',pm.response.json().data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List My Exports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/exports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "exports"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Export Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/exports/{{reportExportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "exports",
+                "{{reportExportId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download Completed Export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/exports/{{reportExportId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "exports",
+                "{{reportExportId}}",
+                "download"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Governance",
+      "item": [
+        {
+          "name": "Approval Inbox",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/approvals/inbox",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "approvals",
+                "inbox"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit?page=1&limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit?page=1&limit=25"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Teacher Audit Denied",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit?page=1&limit=10"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher is denied',()=>pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Health",
+      "item": [
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Ready',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

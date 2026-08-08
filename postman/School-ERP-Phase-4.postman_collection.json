@@ -1,0 +1,1315 @@
+{
+  "info": {
+    "name": "School ERP - Phase 4",
+    "description": "Admissions, students, guardians, employee profiles, yearly enrollment, teacher assignment, Excel import/export, private documents, and parent-child access. Run Authentication first, then Admissions workflow.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login as Principal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"principal@schoolerp.local\",\n  \"password\": \"Principal@123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Principal login succeeds',()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('accessToken',pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admissions",
+      "item": [
+        {
+          "name": "List Admission Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admissions?academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admissions?academicYearId={{academicYearId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admissions loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admissions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"appliedStandardId\": \"{{standardId}}\",\n  \"student\": {\n    \"firstName\": \"Kavya\",\n    \"lastName\": \"Deshmukh\",\n    \"dateOfBirth\": \"2013-08-15\",\n    \"gender\": \"female\",\n    \"address\": {\n      \"line1\": \"MG Road\",\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"postalCode\": \"400001\",\n      \"country\": \"India\"\n    }\n  },\n  \"guardians\": [\n    {\n      \"firstName\": \"Suresh\",\n      \"lastName\": \"Deshmukh\",\n      \"mobileNumber\": \"+919876543219\",\n      \"email\": \"suresh.phase4@example.com\",\n      \"relationship\": \"father\",\n      \"isPrimary\": true,\n      \"preferredLanguage\": \"mr\",\n      \"occupation\": \"Engineer\",\n      \"address\": {\n        \"line1\": \"MG Road\",\n        \"city\": \"Mumbai\",\n        \"state\": \"Maharashtra\",\n        \"postalCode\": \"400001\",\n        \"country\": \"India\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admission created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('admissionId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admissions/{{admissionId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admissions",
+                "{{admissionId}}",
+                "submit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admission submitted',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve and Allocate Admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admissions/{{admissionId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admissions",
+                "{{admissionId}}",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"allocatedStandardId\": \"{{standardId}}\",\n  \"allocatedClassId\": \"{{classId}}\",\n  \"allocatedDivisionId\": \"{{divisionId}}\",\n  \"admissionFeeMinor\": 250000,\n  \"reviewNotes\": \"Documents verified\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admission approved',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Admission Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admissions/{{admissionId}}/enroll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admissions",
+                "{{admissionId}}",
+                "enroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"P4-21\",\n  \"admissionDate\": \"2026-06-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admission enrolled',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('studentId',pm.response.json().data.student._id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Students and Enrollments",
+      "item": [
+        {
+          "name": "List Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students?academicYearId={{academicYearId}}&divisionId={{divisionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students?academicYearId={{academicYearId}}&divisionId={{divisionId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Students loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Student Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "{{studentId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Student Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/student-enrollments?academicYearId={{academicYearId}}&studentId={{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "student-enrollments?academicYearId={{academicYearId}}&studentId={{studentId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Enrollments loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download Student Import Template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/import-template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "import-template"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Template downloaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export Students to Excel",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/export?academicYearId={{academicYearId}}&format=xlsx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "export?academicYearId={{academicYearId}}&format=xlsx"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Excel export succeeds',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guardians",
+      "item": [
+        {
+          "name": "Create Guardian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guardians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guardians"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"firstName\": \"Meena\",\n  \"lastName\": \"Deshmukh\",\n  \"mobileNumber\": \"+919876543218\",\n  \"email\": \"meena.phase4@example.com\",\n  \"address\": {\n    \"line1\": \"MG Road\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"postalCode\": \"400001\",\n    \"country\": \"India\"\n  },\n  \"occupation\": \"Teacher\",\n  \"preferredLanguage\": \"hi\",\n  \"notificationPreferences\": {\n    \"inApp\": true,\n    \"email\": true,\n    \"sms\": true,\n    \"webPush\": true\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Guardian created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('guardianId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Link Guardian to Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guardians/{{guardianId}}/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guardians",
+                "{{guardianId}}",
+                "students"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"relationship\": \"mother\",\n  \"isPrimary\": false,\n  \"isEmergency\": true,\n  \"permissions\": {\n    \"viewAttendance\": true,\n    \"viewAcademics\": true,\n    \"viewFees\": true,\n    \"makePayments\": false,\n    \"receiveWarnings\": true,\n    \"approveConsent\": true,\n    \"requestCertificates\": true,\n    \"bookParentMeetings\": true\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Guardian linked',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activate Guardian Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/guardians/{{guardianId}}/activate-account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guardians",
+                "{{guardianId}}",
+                "activate-account"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Parent account activated',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Employees and Teacher Assignments",
+      "item": [
+        {
+          "name": "List Teachers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teachers?branchId={{branchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teachers?branchId={{branchId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Teachers loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Teacher Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teachers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teachers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"employeeId\": \"EMP-P4-009\",\n  \"firstName\": \"Riya\",\n  \"lastName\": \"Joshi\",\n  \"mobileNumber\": \"+919876543217\",\n  \"email\": \"riya.joshi.phase4@example.com\",\n  \"address\": {\n    \"line1\": \"School Road\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"postalCode\": \"400001\",\n    \"country\": \"India\"\n  },\n  \"qualification\": [\n    {\n      \"degree\": \"B.Ed\",\n      \"institution\": \"Mumbai University\",\n      \"year\": 2025,\n      \"specialisation\": \"Mathematics\"\n    }\n  ],\n  \"experienceYears\": 1,\n  \"joiningDate\": \"2026-06-01\",\n  \"designation\": \"Subject Teacher\",\n  \"department\": \"Mathematics\",\n  \"employmentType\": \"permanent\",\n  \"emergencyContacts\": [],\n  \"leaveBalance\": {\n    \"casual\": 12,\n    \"sick\": 8,\n    \"paid\": 15\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Teacher created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('teacherEmployeeId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Teacher Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teacher-assignments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teacher-assignments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"teacherEmployeeId\": \"{{teacherEmployeeId}}\",\n  \"subjectId\": \"{{subjectId}}\",\n  \"standardId\": \"{{standardId}}\",\n  \"classId\": \"{{classId}}\",\n  \"divisionId\": \"{{divisionId}}\",\n  \"startDate\": \"2026-06-01\",\n  \"weeklyLectureCount\": 5,\n  \"isPrimaryTeacher\": true,\n  \"isAssistantTeacher\": false,\n  \"isSubstituteTeacher\": false,\n  \"isClassTeacher\": false,\n  \"isSubjectHead\": false,\n  \"status\": \"active\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Teacher assignment created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('teacherAssignmentId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Private Documents",
+      "item": [
+        {
+          "name": "Upload Student Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "entityType",
+                  "value": "student",
+                  "type": "text"
+                },
+                {
+                  "key": "entityId",
+                  "value": "{{studentId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "documentType",
+                  "value": "birth_certificate",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document upload succeeds after selecting a file',()=>pm.expect([201,400]).to.include(pm.response.code));",
+                  "if(pm.response.code===201)pm.environment.set('fileId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Student Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/files/entity/student/{{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                "entity",
+                "student",
+                "{{studentId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Documents loaded',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Parent Access",
+      "item": [
+        {
+          "name": "Request Parent OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/request-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "request-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"+919876543210\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OTP challenge created',()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('otpChallengeId',pm.response.json().data.challengeId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Parent OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "verify-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeId\": \"{{otpChallengeId}}\",\n  \"otp\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Parent login succeeds',()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('parentToken',pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent Reads Mapped Child",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/66a000000000000000000008",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "66a000000000000000000008"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mapped child is accessible',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

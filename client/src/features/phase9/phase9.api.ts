@@ -1,0 +1,36 @@
+import{baseApi}from'@/services/baseApi';import type{ApiSuccessResponse}from'@/types/api.types';import type{Defaulter,DiscountRequest,Expense,ExpenseCategory,ExpenseSummary,FeeHead,FeeInvoice,FeeStructure,FinanceSummary,ListMeta,Payment,Receipt,ReceiptCancellation,Refund}from'./phase9.types';
+type Params=Record<string,string|number|boolean|undefined>;type ListResponse<T>=ApiSuccessResponse<T[]>&{meta:ListMeta};
+export const phase9Api=baseApi.injectEndpoints({endpoints:b=>({
+ getFeeHeads:b.query<ListResponse<FeeHead>,Params>({query:params=>({url:'/fees/heads',params}),providesTags:['Fee']}),
+ createFeeHead:b.mutation<ApiSuccessResponse<FeeHead>,Record<string,unknown>>({query:body=>({url:'/fees/heads',method:'POST',body}),invalidatesTags:['Fee']}),
+ getFeeStructures:b.query<ListResponse<FeeStructure>,Params>({query:params=>({url:'/fees/structures',params}),providesTags:['Fee']}),
+ createFeeStructure:b.mutation<ApiSuccessResponse<FeeStructure>,Record<string,unknown>>({query:body=>({url:'/fees/structures',method:'POST',body}),invalidatesTags:['Fee']}),
+ publishFeeStructure:b.mutation<ApiSuccessResponse<FeeStructure>,string>({query:id=>({url:`/fees/structures/${id}/publish`,method:'POST'}),invalidatesTags:['Fee']}),
+ assignFeeStructure:b.mutation<ApiSuccessResponse<Record<string,unknown>>,Record<string,unknown>>({query:body=>({url:'/fees/assignments',method:'POST',body}),invalidatesTags:['FeeInvoice']}),
+ getFeeInvoices:b.query<ListResponse<FeeInvoice>,Params>({query:params=>({url:'/fees/invoices',params}),providesTags:['FeeInvoice']}),
+ getFeeInvoice:b.query<ApiSuccessResponse<{invoice:FeeInvoice;payments:Payment[];receipts:Receipt[]}>,string>({query:id=>`/fees/invoices/${id}`,providesTags:['FeeInvoice']}),
+ collectPayment:b.mutation<ApiSuccessResponse<{payment:Payment;receipt:Receipt;idempotent:boolean}>,Record<string,unknown>>({query:body=>({url:'/fees/payments',method:'POST',body}),invalidatesTags:['FeeInvoice','Finance']}),
+ downloadReceipt:b.mutation<Blob,string>({query:id=>({url:`/fees/receipts/${id}/pdf`,responseHandler:r=>r.blob()})}),
+ getDiscounts:b.query<ListResponse<DiscountRequest>,Params>({query:params=>({url:'/fees/discounts',params}),providesTags:['Finance']}),
+ requestDiscount:b.mutation<ApiSuccessResponse<DiscountRequest>,Record<string,unknown>>({query:body=>({url:'/fees/discounts',method:'POST',body}),invalidatesTags:['Finance']}),
+ reviewDiscount:b.mutation<ApiSuccessResponse<DiscountRequest>,{id:string;decision:'approve'|'reject';comment?:string}>({query:({id,...body})=>({url:`/fees/discounts/${id}/review`,method:'POST',body}),invalidatesTags:['Finance','FeeInvoice']}),
+ getRefunds:b.query<ListResponse<Refund>,Params>({query:params=>({url:'/fees/refunds',params}),providesTags:['Finance']}),
+ requestRefund:b.mutation<ApiSuccessResponse<Refund>,Record<string,unknown>>({query:body=>({url:'/fees/refunds',method:'POST',body}),invalidatesTags:['Finance']}),
+ reviewRefund:b.mutation<ApiSuccessResponse<Refund>,{id:string;decision:'approve'|'reject';comment?:string}>({query:({id,...body})=>({url:`/fees/refunds/${id}/review`,method:'POST',body}),invalidatesTags:['Finance','FeeInvoice']}),
+ getReceiptCancellations:b.query<ListResponse<ReceiptCancellation>,Params>({query:params=>({url:'/fees/receipt-cancellations',params}),providesTags:['Finance']}),
+ requestReceiptCancellation:b.mutation<ApiSuccessResponse<ReceiptCancellation>,Record<string,unknown>>({query:body=>({url:'/fees/receipt-cancellations',method:'POST',body}),invalidatesTags:['Finance']}),
+ reviewReceiptCancellation:b.mutation<ApiSuccessResponse<ReceiptCancellation>,{id:string;decision:'approve'|'reject';comment?:string}>({query:({id,...body})=>({url:`/fees/receipt-cancellations/${id}/review`,method:'POST',body}),invalidatesTags:['Finance','FeeInvoice']}),
+ getDefaulters:b.query<ApiSuccessResponse<Defaulter[]>,Params>({query:params=>({url:'/fees/defaulters',params}),providesTags:['Finance']}),
+ queueFeeReminders:b.mutation<ApiSuccessResponse<Record<string,unknown>[]>,Record<string,unknown>>({query:body=>({url:'/fees/reminders',method:'POST',body}),invalidatesTags:['Finance']}),
+ createCashClosing:b.mutation<ApiSuccessResponse<Record<string,unknown>>,Record<string,unknown>>({query:body=>({url:'/fees/cash-closings',method:'POST',body}),invalidatesTags:['Finance']}),
+ getFinanceSummary:b.query<ApiSuccessResponse<FinanceSummary>,Params>({query:params=>({url:'/fees/reports/summary',params}),providesTags:['Finance']}),
+ getExpenseCategories:b.query<ListResponse<ExpenseCategory>,Params>({query:params=>({url:'/expenses/categories',params}),providesTags:['Expense']}),
+ createExpenseCategory:b.mutation<ApiSuccessResponse<ExpenseCategory>,Record<string,unknown>>({query:body=>({url:'/expenses/categories',method:'POST',body}),invalidatesTags:['Expense']}),
+ getExpenses:b.query<ListResponse<Expense>,Params>({query:params=>({url:'/expenses',params}),providesTags:['Expense']}),
+ createExpense:b.mutation<ApiSuccessResponse<Expense>,Record<string,unknown>>({query:body=>({url:'/expenses',method:'POST',body}),invalidatesTags:['Expense']}),
+ updateExpense:b.mutation<ApiSuccessResponse<Expense>,{id:string;body:Record<string,unknown>}>({query:({id,body})=>({url:`/expenses/${id}`,method:'PATCH',body}),invalidatesTags:['Expense']}),
+ reviewExpense:b.mutation<ApiSuccessResponse<Expense>,{id:string;decision:'approve'|'reject';comment?:string}>({query:({id,...body})=>({url:`/expenses/${id}/review`,method:'POST',body}),invalidatesTags:['Expense']}),
+ payExpense:b.mutation<ApiSuccessResponse<Expense>,string>({query:id=>({url:`/expenses/${id}/pay`,method:'POST'}),invalidatesTags:['Expense','Finance']}),
+ getExpenseSummary:b.query<ApiSuccessResponse<ExpenseSummary>,Params>({query:params=>({url:'/expenses/reports/summary',params}),providesTags:['Expense','Finance']})
+})});
+export const{useGetFeeHeadsQuery,useCreateFeeHeadMutation,useGetFeeStructuresQuery,useCreateFeeStructureMutation,usePublishFeeStructureMutation,useAssignFeeStructureMutation,useGetFeeInvoicesQuery,useGetFeeInvoiceQuery,useCollectPaymentMutation,useDownloadReceiptMutation,useGetDiscountsQuery,useRequestDiscountMutation,useReviewDiscountMutation,useGetRefundsQuery,useRequestRefundMutation,useReviewRefundMutation,useGetReceiptCancellationsQuery,useRequestReceiptCancellationMutation,useReviewReceiptCancellationMutation,useGetDefaultersQuery,useQueueFeeRemindersMutation,useCreateCashClosingMutation,useGetFinanceSummaryQuery,useGetExpenseCategoriesQuery,useCreateExpenseCategoryMutation,useGetExpensesQuery,useCreateExpenseMutation,useUpdateExpenseMutation,useReviewExpenseMutation,usePayExpenseMutation,useGetExpenseSummaryQuery}=phase9Api;

@@ -1,0 +1,1 @@
+import { createScopedCrudController } from '../masterData/scopedCrud.controller.js';import { shiftService } from './shift.service.js';const c=createScopedCrudController(shiftService,'shift');export const listShifts=c.list;export const getShift=c.get;export const createShift=c.create;export const updateShift=c.update;export const archiveShift=c.archive;

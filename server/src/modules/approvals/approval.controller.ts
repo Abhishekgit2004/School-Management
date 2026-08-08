@@ -1,0 +1,2 @@
+import type { Request,Response } from 'express';import { ApiError } from '../../utils/apiError.js';import { createSuccessResponse } from '../../utils/apiResponse.js';import { listApprovalInbox } from './approval.service.js';
+export const inbox=async(r:Request,s:Response)=>{if(!r.auth)throw new ApiError(401,'Authentication required');const x=await listApprovalInbox(String(r.auth.userId),r.query as never);s.json(createSuccessResponse({message:'Approval inbox loaded',data:x.items,meta:{page:x.page,limit:x.limit,total:x.total,summary:x.summary},requestId:r.id}));};

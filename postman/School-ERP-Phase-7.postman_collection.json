@@ -1,0 +1,1052 @@
+{
+  "info": {
+    "_postman_id": "d78a31eb-19bb-4b1e-be31-1376338571a4",
+    "name": "School ERP Phase 7 - Homework and Communication",
+    "description": "Phase 7 testing flow for homework, study material, multilingual notices, parent notification center, acknowledgement and queued delivery. Run authentication first. For notice delivery, the BullMQ worker must be running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Teacher login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{teacherEmail}}\",\n  \"password\": \"{{teacherPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login succeeds',()=>pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('teacherToken',json.data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Principal login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{principalEmail}}\",\n  \"password\": \"{{principalPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login succeeds',()=>pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('principalToken',json.data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent request OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/request-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "request-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{parentMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('OTP requested',()=>pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('otpChallengeId',json.data.challengeId); if(json.data.devOtp) pm.environment.set('parentOtp',json.data.devOtp);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/parents/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "parents",
+                "verify-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeId\": \"{{otpChallengeId}}\",\n  \"otp\": \"{{parentOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Parent verified',()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('parentToken',pm.response.json().data.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Homework",
+      "item": [
+        {
+          "name": "Create homework draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/homework",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "homework"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"standardId\": \"{{standardId}}\",\n  \"classId\": \"{{classId}}\",\n  \"divisionId\": \"{{divisionId}}\",\n  \"subjectId\": \"{{subjectId}}\",\n  \"teacherAssignmentId\": \"{{teacherAssignmentId}}\",\n  \"lessonPlanId\": \"{{lessonPlanId}}\",\n  \"syllabusNodeIds\": [\n    \"{{syllabusTopicId}}\"\n  ],\n  \"type\": \"homework\",\n  \"title\": \"Phase 7 Fractions Practice\",\n  \"instructions\": \"Complete all questions and show each calculation.\",\n  \"assignedDate\": \"2026-08-04T00:00:00.000Z\",\n  \"dueDate\": \"2026-08-07T18:30:00.000Z\",\n  \"submissionRequired\": true,\n  \"notifyParents\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Homework created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('homeworkId',pm.response.json().data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish homework",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/homework/{{homeworkId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "homework",
+                "{{homeworkId}}",
+                "publish"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Homework published',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent child homework",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/homework/student/{{studentId}}?academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "homework",
+                "student",
+                "{{studentId}}"
+              ],
+              "query": [
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Mapped homework loaded',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teacher homework list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/homework?academicYearId={{academicYearId}}&divisionId={{divisionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "homework"
+              ],
+              "query": [
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "divisionId",
+                  "value": "{{divisionId}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Homework list loaded',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Study Materials",
+      "item": [
+        {
+          "name": "Create study material draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-materials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-materials"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"standardId\": \"{{standardId}}\",\n  \"classId\": \"{{classId}}\",\n  \"divisionId\": \"{{divisionId}}\",\n  \"subjectId\": \"{{subjectId}}\",\n  \"syllabusNodeIds\": [\n    \"{{syllabusTopicId}}\"\n  ],\n  \"materialType\": \"video_link\",\n  \"title\": \"Fractions revision video\",\n  \"description\": \"Revision material shared with parents.\",\n  \"attachmentFileIds\": [],\n  \"externalLinks\": [\n    \"https://example.com/fractions-revision\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Material created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('studyMaterialId',pm.response.json().data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish study material",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-materials/{{studyMaterialId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-materials",
+                "{{studyMaterialId}}",
+                "publish"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Material published',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parent study materials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-materials?academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-materials"
+              ],
+              "query": [
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Published materials loaded',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Notices",
+      "item": [
+        {
+          "name": "Create multilingual notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notices"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"noticeType\": \"general\",\n  \"title\": {\n    \"en\": \"Parent Meeting\",\n    \"hi\": \"\\u0905\\u092d\\u093f\\u092d\\u093e\\u0935\\u0915 \\u092c\\u0948\\u0920\\u0915\",\n    \"mr\": \"\\u092a\\u093e\\u0932\\u0915 \\u092c\\u0948\\u0920\\u0915\"\n  },\n  \"content\": {\n    \"en\": \"Meeting on Saturday at 10 AM.\",\n    \"hi\": \"\\u092c\\u0948\\u0920\\u0915 \\u0936\\u0928\\u093f\\u0935\\u093e\\u0930 \\u0938\\u0941\\u092c\\u0939 10 \\u092c\\u091c\\u0947 \\u0939\\u0948\\u0964\",\n    \"mr\": \"\\u092c\\u0948\\u0920\\u0915 \\u0936\\u0928\\u093f\\u0935\\u093e\\u0930\\u0940 \\u0938\\u0915\\u093e\\u0933\\u0940 10 \\u0935\\u093e\\u091c\\u0924\\u093e \\u0906\\u0939\\u0947.\"\n  },\n  \"defaultLanguage\": \"en\",\n  \"targetType\": \"division\",\n  \"standardIds\": [],\n  \"classIds\": [],\n  \"divisionIds\": [\n    \"{{divisionId}}\"\n  ],\n  \"studentIds\": [],\n  \"guardianIds\": [],\n  \"channels\": [\n    \"in_app\",\n    \"web_push\"\n  ],\n  \"requireAcknowledgement\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Notice created',()=>pm.response.to.have.status(201));",
+                  "pm.environment.set('noticeId',pm.response.json().data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notices/{{noticeId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notices",
+                "{{noticeId}}",
+                "approve"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Notice approved',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Queue notice delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notices/{{noticeId}}/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notices",
+                "{{noticeId}}",
+                "send"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Notice queued',()=>pm.response.to.have.status(202));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Principal notice list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notices?branchId={{branchId}}&academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notices"
+              ],
+              "query": [
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Notices loaded',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Parent Notification Centre",
+      "item": [
+        {
+          "name": "List my notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Notifications loaded',()=>pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); if(json.data.length) pm.environment.set('notificationId',json.data[0]._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Marked read',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acknowledge seeded notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{parentNotificationId}}/acknowledge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{parentNotificationId}}",
+                "acknowledge"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Acknowledged',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('All read',()=>pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

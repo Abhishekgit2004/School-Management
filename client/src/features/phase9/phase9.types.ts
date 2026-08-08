@@ -1,0 +1,16 @@
+export interface ListMeta{page:number;limit:number;total:number}
+export type Money=number;
+export interface FeeHead{_id:string;name:string;code:string;category:string;description?:string;isRefundable:boolean;isOptional:boolean;status:'active'|'inactive';version:number}
+export interface FeeStructureItem{feeHeadId:string;amount:Money;dueDate:string;installmentName:string;sequence:number;lateFineType:'none'|'fixed'|'daily';lateFineAmount:Money;graceDays:number}
+export interface FeeStructure{_id:string;name:string;code:string;standardId:string;classId?:string;items:FeeStructureItem[];totalAmount:Money;status:'draft'|'published'|'archived';version:number}
+export interface FeeInvoice{_id:string;invoiceNumber:string;studentId:string;studentEnrollmentId:string;feeAssignmentId:string;feeStructureId:string;standardId:string;classId:string;divisionId:string;installmentName:string;installmentSequence:number;dueDate:string;subtotal:Money;discountAmount:Money;lateFineAmount:Money;totalAmount:Money;paidAmount:Money;refundedAmount:Money;outstandingAmount:Money;status:'unpaid'|'partially_paid'|'paid'|'overdue'|'waived'|'refunded';version:number}
+export interface Payment{_id:string;paymentNumber:string;studentId:string;invoiceId:string;amount:Money;paymentMode:string;transactionReference?:string;paidAt:string;status:'completed'|'reversed'|'failed'}
+export interface Receipt{_id:string;receiptNumber:string;paymentId:string;invoiceId:string;studentId:string;amount:Money;issuedAt:string;status:'active'|'cancelled'}
+export interface DiscountRequest{_id:string;studentId:string;invoiceId:string;discountType:string;amount:Money;reason:string;status:'pending'|'approved'|'rejected'|'cancelled';createdAt:string}
+export interface Refund{_id:string;refundNumber:string;paymentId:string;receiptId:string;invoiceId:string;studentId:string;amount:Money;reason:string;status:'pending'|'approved'|'rejected'|'processed';createdAt:string}
+export interface ReceiptCancellation{_id:string;receiptId:string;paymentId:string;invoiceId:string;reason:string;status:'pending'|'approved'|'rejected';createdAt:string}
+export interface Defaulter{invoice:FeeInvoice;student?:{_id:string;displayName:string;enrollmentNumber:string};daysOverdue:number}
+export interface FinanceSummary{billed:Money;paid:Money;refunded:Money;outstanding:Money;collections:{total:Money;count:number};refunds:{total:Money;count:number};discounts:{total:Money;count:number};paymentModes:Array<{_id:string;total:Money;count:number}>}
+export interface ExpenseCategory{_id:string;name:string;code:string;description?:string;status:'active'|'inactive'}
+export interface Expense{_id:string;expenseNumber:string;categoryId:string;vendorName:string;description:string;amount:Money;expenseDate:string;paymentMode:string;transactionReference?:string;status:'draft'|'pending'|'approved'|'rejected'|'paid'|'cancelled';version:number}
+export interface ExpenseSummary{total:{total:Money;count:number};byCategory:Array<{_id:string;total:Money;count:number}>;byPaymentMode:Array<{_id:string;total:Money;count:number}>}

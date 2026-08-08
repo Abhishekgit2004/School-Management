@@ -1,0 +1,11 @@
+import { LogOut,Menu,Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { SchoolContextSwitcher } from './SchoolContextSwitcher';
+import { NotificationBell } from './NotificationBell';
+import { useLogoutMutation } from '@/features/auth/auth.api';
+import { useAppSelector } from '@/hooks/useAppSelector';
+import { getApiErrorMessage } from '@/utils/apiError';
+interface Props{onOpenMenu:()=>void;}
+export const Header=({onOpenMenu}:Props)=>{const {t}=useTranslation();const {user,accountType}=useAppSelector((s)=>s.auth);const [logout,{isLoading}]=useLogoutMutation();const initials=`${user?.firstName?.[0]??''}${user?.lastName?.[0]??''}`.toUpperCase();const handleLogout=()=>{if(!accountType)return;void logout(accountType).unwrap().catch((e)=>toast.error(getApiErrorMessage(e)));};return <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={onOpenMenu} className="rounded-lg border border-slate-200 p-2 lg:hidden"><Menu className="h-5 w-5"/></button><div className="hidden min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 md:flex md:w-80"><Search className="h-4 w-4 text-slate-400"/><input className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder="Search modules" disabled/></div></div><div className="flex items-center gap-2 sm:gap-3"><SchoolContextSwitcher/><LanguageSwitcher/><NotificationBell/><div className="hidden items-center gap-3 border-l border-slate-200 pl-3 sm:flex"><div className="grid h-10 w-10 place-items-center rounded-full bg-slate-900 text-sm font-semibold text-white">{initials||'U'}</div><div className="hidden xl:block"><p className="text-sm font-semibold">{user?.displayName}</p><p className="text-xs text-slate-500">{accountType?.replace('_',' ')}</p></div><button disabled={isLoading} onClick={handleLogout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-red-600" title={t('common.logout')}><LogOut className="h-5 w-5"/></button></div></div></header>;};

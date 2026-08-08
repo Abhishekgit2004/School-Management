@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { idParamsSchema } from '../masterData/masterData.validation.js';
+import { archive, coverage, create, list, publish, update } from './timetable.controller.js';
+import { createTimetableSchema, timetableListQuerySchema, updateTimetableSchema } from './timetable.validation.js';
+export const timetableRouter = Router();
+timetableRouter.use(authenticate);
+timetableRouter.get('/', requirePermissionCode('timetable.view'), validateRequest({ query: timetableListQuerySchema }), asyncHandler(list));
+timetableRouter.get('/coverage', requirePermissionCode('timetable.view'), asyncHandler(coverage));
+timetableRouter.post('/', requirePermissionCode('timetable.manage'), validateRequest({ body: createTimetableSchema }), asyncHandler(create));
+timetableRouter.patch('/:id', requirePermissionCode('timetable.manage'), validateRequest({ params: idParamsSchema, body: updateTimetableSchema }), asyncHandler(update));
+timetableRouter.post('/:id/publish', requirePermissionCode('timetable.manage'), validateRequest({ params: idParamsSchema }), asyncHandler(publish));
+timetableRouter.delete('/:id', requirePermissionCode('timetable.manage'), validateRequest({ params: idParamsSchema }), asyncHandler(archive));

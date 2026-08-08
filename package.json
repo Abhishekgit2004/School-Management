@@ -1,0 +1,41 @@
+{
+  "name": "school-management-erp",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Production-ready modular monolith School Management ERP",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n server,client -c auto \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:docker": "docker compose up --build",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "worker": "npm run worker --prefix server",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client",
+    "lint": "npm run lint --prefix server && npm run lint --prefix client",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down -v --remove-orphans",
+    "seed": "npm run seed --prefix server",
+    "test": "npm run test --prefix server",
+    "security:audit": "npm run security:audit --prefix server",
+    "backup:manifest": "npm run backup:manifest --prefix server",
+    "prod:build": "docker compose --env-file .env.production -f docker-compose.prod.yml build",
+    "prod:up": "docker compose --env-file .env.production -f docker-compose.prod.yml up -d",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "e2e:install": "playwright install --with-deps chromium",
+    "smoke": "node scripts/smoke.mjs",
+    "uat": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e",
+    "load:smoke": "k6 run tests/load/k6-smoke.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.6.2",
+    "@playwright/test": "^1.62.0"
+  }
+}

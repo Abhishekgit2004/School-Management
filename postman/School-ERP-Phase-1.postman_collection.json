@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "School ERP - Phase 1",
+    "description": "Foundation health and error-handling verification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root liveness",
+          "request": {
+            "method": "GET",
+            "url": "{{serverUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has requestId', () => pm.expect(pm.response.json().requestId).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('MongoDB and Redis connected', () => { const body = pm.response.json(); pm.expect(body.data.services.mongodb).to.eql('connected'); pm.expect(body.data.services.redis).to.eql('connected'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness explicit",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/health/ready"
+          }
+        },
+        {
+          "name": "Liveness explicit",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/health/live"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "Unknown route returns consistent error",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/unknown-route"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error shape is consistent', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.errors).to.be.an('array'); pm.expect(body.requestId).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

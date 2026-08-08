@@ -1,0 +1,1 @@
+import { createScopedCrudController } from '../masterData/scopedCrud.controller.js';import { classService } from './class.service.js';const c=createScopedCrudController(classService,'class');export const listClasses=c.list;export const getClass=c.get;export const createClass=c.create;export const updateClass=c.update;export const archiveClass=c.archive;

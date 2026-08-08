@@ -1,0 +1,242 @@
+{
+  "info": {
+    "_postman_id": "5d400c29-5499-43c7-bc74-aa385e544376",
+    "name": "School ERP Phase 13 - UAT and Operations",
+    "description": "Operational readiness, release metadata, protected metrics and launch smoke workflow.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Liveness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/live",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "live"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Liveness is healthy\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Operational Readiness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/operations/readiness",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "operations",
+            "readiness"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Readiness is successful\", () => pm.response.to.have.status(200));",
+              "const body=pm.response.json(); pm.expect(body.data.status).to.eql(\"ready\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Release Metadata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/operations/release",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "operations",
+            "release"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Release metadata is safe\", () => pm.response.to.have.status(200));",
+              "const data=pm.response.json().data; pm.expect(data.version).to.be.a(\"string\"); pm.expect(data.commitSha).to.be.a(\"string\"); pm.expect(data.accessToken).to.eql(undefined);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Metrics Must Reject Missing Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/operations/metrics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "operations",
+            "metrics"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Missing metrics token is rejected\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Prometheus Metrics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{metricsToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/operations/metrics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "operations",
+            "metrics"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Metrics are returned\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.text()).to.include(\"school_erp_application_ready\");",
+              "pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/plain\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Principal Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"{{principalEmail}}\",\n  \"password\": \"{{principalPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/staff/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "staff",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Principal login succeeds\", () => pm.response.to.have.status(200));",
+              "pm.environment.set(\"accessToken\", pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Principal Dashboard Smoke",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-Organisation-Id",
+            "value": "{{organisationId}}"
+          },
+          {
+            "key": "X-School-Id",
+            "value": "{{schoolId}}"
+          },
+          {
+            "key": "X-Branch-Id",
+            "value": "{{branchId}}"
+          },
+          {
+            "key": "X-Academic-Year-Id",
+            "value": "{{academicYearId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dashboards",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dashboards"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Dashboard is available\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.kind).to.eql(\"principal\");"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": []
+}

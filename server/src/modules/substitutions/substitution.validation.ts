@@ -1,0 +1,5 @@
+import { z } from 'zod';
+import { objectIdSchema } from '../masterData/masterData.validation.js';
+export const substitutionListQuerySchema = z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(25), organisationId: objectIdSchema.optional(), schoolId: objectIdSchema.optional(), branchId: objectIdSchema.optional(), academicYearId: objectIdSchema.optional(), standardId: objectIdSchema.optional(), classId: objectIdSchema.optional(), divisionId: objectIdSchema.optional(), teacherEmployeeId: objectIdSchema.optional(), fromDate: z.coerce.date().optional(), toDate: z.coerce.date().optional(), status: z.enum(['assigned', 'conducted', 'not_conducted', 'cancelled']).optional() });
+export const assignSubstitutionSchema = z.object({ lectureInstanceId: objectIdSchema, substituteTeacherEmployeeId: objectIdSchema, reason: z.string().trim().min(5).max(1000), remarks: z.string().trim().max(1000).optional() });
+export const updateSubstitutionSchema = z.object({ status: z.enum(['conducted', 'not_conducted', 'cancelled']), remarks: z.string().trim().max(1000).optional(), version: z.number().int().min(0).optional() });

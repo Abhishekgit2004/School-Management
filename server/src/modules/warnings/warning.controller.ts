@@ -1,0 +1,14 @@
+import type { Request, Response } from 'express';
+import { ApiError } from '../../utils/apiError.js';
+import { createSuccessResponse } from '../../utils/apiResponse.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { acknowledgeWarning, createWarning, getWarning, listWarnings, resolveWarning, reviewWarning, warningSummary } from './warning.service.js';
+const uid=(r:Request)=>{if(!r.auth)throw new ApiError(401,'Authentication required');return String(r.auth.userId)};
+const send=(r:Request,s:Response,message:string,data:unknown,meta?:Record<string,unknown>,status=200)=>s.status(status).json(createSuccessResponse({message,data,requestId:r.id,...(meta?{meta}:{})}));
+export const list=async(r:Request,s:Response)=>{const x=await listWarnings(uid(r),r.query as never);send(r,s,'Warnings loaded',x.items,{page:x.page,limit:x.limit,total:x.total})};
+export const get=async(r:Request,s:Response)=>send(r,s,'Warning loaded',await getWarning(uid(r),r.params.id));
+export const create=async(r:Request,s:Response)=>{const x=await createWarning(uid(r),r.body);await recordAudit(r,{action:'warning.create',resource:'warning',resourceId:String(x._id),resourceContext:x});send(r,s,'Warning created',x,undefined,201)};
+export const review=async(r:Request,s:Response)=>{const x=await reviewWarning(uid(r),r.params.id,r.body);await recordAudit(r,{action:`warning.${r.body.action}`,resource:'warning',resourceId:r.params.id,resourceContext:x});send(r,s,'Warning reviewed',x)};
+export const acknowledge=async(r:Request,s:Response)=>{const x=await acknowledgeWarning(uid(r),r.params.id,r.body.comment);await recordAudit(r,{action:'warning.acknowledge',resource:'warning',resourceId:r.params.id,resourceContext:x});send(r,s,'Warning acknowledged',x)};
+export const resolve=async(r:Request,s:Response)=>{const x=await resolveWarning(uid(r),r.params.id,r.body.resolutionNotes);await recordAudit(r,{action:'warning.resolve',resource:'warning',resourceId:r.params.id,resourceContext:x});send(r,s,'Warning resolved',x)};
+export const summary=async(r:Request,s:Response)=>send(r,s,'Warning summary loaded',await warningSummary(uid(r),r.query as never));

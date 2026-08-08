@@ -1,0 +1,3 @@
+import { describe,expect,it } from 'vitest';
+import { hashPassword,validatePasswordStrength,verifyPassword } from '../../modules/auth/password.service.js';
+describe('password service',()=>{it('hashes and verifies a strong password',async()=>{const hash=await hashPassword('StrongPassword@123');expect(hash).not.toContain('StrongPassword');expect(await verifyPassword('StrongPassword@123',hash)).toBe(true);expect(await verifyPassword('WrongPassword@123',hash)).toBe(false);});it('rejects weak passwords',()=>{expect(()=>validatePasswordStrength('password')).toThrow('Password does not meet security requirements');});});

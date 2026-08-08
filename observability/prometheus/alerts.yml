@@ -1,0 +1,45 @@
+groups:
+  - name: school-erp-api
+    rules:
+      - alert: SchoolErpApiNotReady
+        expr: school_erp_application_ready == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: School ERP API is not ready
+          description: The API has remained outside the ready lifecycle state for more than two minutes.
+
+      - alert: SchoolErpHighErrorRate
+        expr: |
+          sum(rate(school_erp_http_requests_total{status_code=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(school_erp_http_requests_total[5m])), 0.001)
+          > 0.02
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: School ERP API error rate is above 2%
+          description: Investigate recent releases, dependency health, logs and failing routes.
+
+      - alert: SchoolErpHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(school_erp_http_request_duration_seconds_bucket[5m]))
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: School ERP API p95 latency is above one second
+          description: Inspect MongoDB queries, Redis latency, queue pressure and report workloads.
+
+      - alert: SchoolErpHighMemory
+        expr: school_erp_process_resident_memory_bytes > 1.5e9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: School ERP API resident memory is high
+          description: Inspect large exports, unbounded queries, file processing and memory leaks.

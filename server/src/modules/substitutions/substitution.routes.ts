@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { idParamsSchema, objectIdSchema } from '../masterData/masterData.validation.js';
+import { assign, available, list, update } from './substitution.controller.js';
+import { assignSubstitutionSchema, substitutionListQuerySchema, updateSubstitutionSchema } from './substitution.validation.js';
+export const substitutionRouter = Router();
+substitutionRouter.use(authenticate);
+substitutionRouter.get('/', requirePermissionCode('substitution.view'), validateRequest({ query: substitutionListQuerySchema }), asyncHandler(list));
+substitutionRouter.get('/available/:lectureId', requirePermissionCode('substitution.view'), validateRequest({ params: z.object({ lectureId: objectIdSchema }) }), asyncHandler(available));
+substitutionRouter.post('/', requirePermissionCode('substitution.assign'), validateRequest({ body: assignSubstitutionSchema }), asyncHandler(assign));
+substitutionRouter.patch('/:id', requirePermissionCode('substitution.view'), validateRequest({ params: idParamsSchema, body: updateSubstitutionSchema }), asyncHandler(update));

@@ -1,0 +1,12 @@
+export interface ListMeta{page:number;limit:number;total:number}
+export interface StaffAttendance{_id:string;employeeId:string|{_id:string;displayName:string;employeeId:string};date:string;status:string;checkIn?:string;checkOut?:string;minutesWorked:number;lateMinutes:number;isLocked:boolean;version:number}
+export interface LeaveType{_id:string;name:string;code:string;annualQuota:number;paid:boolean}
+export interface LeaveRequest{_id:string;requestNumber:string;employeeId:string|{displayName:string;employeeId:string};leaveTypeId:string|LeaveType;startDate:string;endDate:string;totalDays:number;reason:string;status:string;substituteRequired:boolean}
+export interface PayrollRun{_id:string;runNumber:string;month:number;year:number;workingDays:number;status:string;totalGrossMinor:number;totalDeductionsMinor:number;totalNetMinor:number}
+export interface PayrollEntry{_id:string;payrollRunId?:string|{runNumber:string;month:number;year:number;status:string};employeeId:string|{displayName:string;employeeId:string};workingDays:number;presentDays:number;paidLeaveDays:number;grossMinor:number;attendanceDeductionMinor:number;netMinor:number;paymentStatus:string}
+export interface CertificateRequest{_id:string;requestNumber:string;studentId:string|{displayName:string;enrollmentNumber:string};type:string;purpose:string;status:string;issuedCertificateId?:string}
+export interface InventoryItem{_id:string;itemCode:string;name:string;unit:string;currentStock:number;reorderLevel:number;assetTracked:boolean;status:string}
+export interface MeetingSchedule{_id:string;title:string;date:string;venue:string;status:string}
+export interface MeetingSlot{_id:string;teacherId:string|{displayName:string};startTime:string;endTime:string;capacity:number;bookedCount:number;status:string}
+export interface MeetingBooking{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};teacherId:string|{displayName:string};slotId:string|{startTime:string;endTime:string};status:string;purpose?:string}
+export interface HelpdeskTicket{_id:string;ticketNumber:string;category:string;subject:string;priority:string;status:string;assignedDepartment?:string;createdAt:string}

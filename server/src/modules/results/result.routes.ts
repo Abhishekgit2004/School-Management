@@ -1,0 +1,15 @@
+import{Router}from'express';import{authenticate}from'../../middlewares/authentication.middleware.js';import{requirePermissionCode}from'../../middlewares/permissionCode.middleware.js';import{validateRequest}from'../../middlewares/validation.middleware.js';import{asyncHandler}from'../../utils/asyncHandler.js';import{idParamsSchema,objectIdSchema}from'../masterData/masterData.validation.js';import{analytics,approve,batches,correction,correctionList,correctionReview,generate,get,hallTicket,publish,reportCard,students}from'./result.controller.js';import{generateResultSchema,resultCorrectionSchema,resultListQuerySchema,reviewResultCorrectionSchema}from'./result.validation.js';import{z}from'zod';
+const resultParams=z.object({resultId:objectIdSchema}),hallParams=z.object({examCycleId:objectIdSchema,studentId:objectIdSchema});
+export const resultRouter=Router();resultRouter.use(authenticate);
+resultRouter.get('/batches',requirePermissionCode('result.view'),validateRequest({query:resultListQuerySchema}),asyncHandler(batches));
+resultRouter.post('/batches',requirePermissionCode('result.generate'),validateRequest({body:generateResultSchema}),asyncHandler(generate));
+resultRouter.post('/batches/:id/approve',requirePermissionCode('result.approve'),validateRequest({params:idParamsSchema}),asyncHandler(approve));
+resultRouter.post('/batches/:id/publish',requirePermissionCode('result.publish'),validateRequest({params:idParamsSchema}),asyncHandler(publish));
+resultRouter.get('/students',requirePermissionCode('result.view'),validateRequest({query:resultListQuerySchema}),asyncHandler(students));
+resultRouter.get('/analytics',requirePermissionCode('result.analytics'),validateRequest({query:resultListQuerySchema}),asyncHandler(analytics));
+resultRouter.get('/corrections',requirePermissionCode('result.correct'),validateRequest({query:resultListQuerySchema}),asyncHandler(correctionList));
+resultRouter.post('/corrections/:id/review',requirePermissionCode('result.correct.approve'),validateRequest({params:idParamsSchema,body:reviewResultCorrectionSchema}),asyncHandler(correctionReview));
+resultRouter.post('/students/:resultId/corrections',requirePermissionCode('result.correct'),validateRequest({params:resultParams,body:resultCorrectionSchema}),asyncHandler(correction));
+resultRouter.get('/hall-tickets/:examCycleId/:studentId.pdf',requirePermissionCode('hallTicket.generate'),validateRequest({params:hallParams}),asyncHandler(hallTicket));
+resultRouter.get('/:id/report-card.pdf',requirePermissionCode('result.view'),validateRequest({params:idParamsSchema}),asyncHandler(reportCard));
+resultRouter.get('/:id',requirePermissionCode('result.view'),validateRequest({params:idParamsSchema}),asyncHandler(get));

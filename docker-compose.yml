@@ -1,0 +1,267 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: school-erp-mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - school-erp-network
+
+  mongo-init:
+    image: mongo:8.0
+    container_name: school-erp-mongo-init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./scripts/mongo-init.js:/scripts/mongo-init.js:ro
+    entrypoint:
+      [
+        "mongosh",
+        "--host",
+        "mongo:27017",
+        "--quiet",
+        "/scripts/mongo-init.js"
+      ]
+    restart: "no"
+    networks:
+      - school-erp-network
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: school-erp-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks:
+      - school-erp-network
+
+  server:
+    build:
+      context: ./server
+      target: development
+    container_name: school-erp-server
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 8000
+      APP_NAME: School Management ERP API
+      APP_VERSION: 1.1.0
+      RELEASE_CHANNEL: development
+      RELEASE_SHA: local-docker
+      RELEASE_BUILD_TIME: local
+      API_PREFIX: /api/v1
+      SERVER_URL: http://localhost:8000
+      CLIENT_URL: http://localhost:5173
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      TRUST_PROXY: "false"
+      DEFAULT_TIMEZONE: Asia/Kolkata
+      MONGODB_URI: mongodb://mongo:27017/school_management_erp?replicaSet=rs0&directConnection=true
+      MONGODB_DATABASE_NAME: school_management_erp
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: 10000
+      REDIS_URL: redis://redis:6379
+      REDIS_PREFIX: school-erp
+      BULLMQ_NOTIFICATION_CONCURRENCY: 5
+      BULLMQ_OUTBOX_CONCURRENCY: 5
+      BULLMQ_REPORT_CONCURRENCY: 2
+      ACCESS_TOKEN_SECRET: development-access-secret-change-before-production-123456
+      ACCESS_TOKEN_EXPIRES_SECONDS: 900
+      REFRESH_TOKEN_PEPPER: development-refresh-pepper-change-before-production-123456
+      REFRESH_TOKEN_EXPIRES_DAYS: 30
+      PASSWORD_RESET_PEPPER: development-reset-pepper-change-before-production-123456
+      PASSWORD_RESET_EXPIRES_MINUTES: 30
+      OTP_PEPPER: development-otp-pepper-change-before-production-123456789
+      OTP_EXPIRES_MINUTES: 5
+      OTP_RESEND_COOLDOWN_SECONDS: 60
+      OTP_MAX_ATTEMPTS: 5
+      OTP_DELIVERY_MODE: console
+      OTP_WEBHOOK_URL: ""
+      OTP_WEBHOOK_API_KEY: ""
+      OTP_SENDER_ID: SCHOOLERP
+      BCRYPT_ROUNDS: 12
+      MAX_LOGIN_ATTEMPTS: 5
+      ACCOUNT_LOCK_MINUTES: 30
+      COOKIE_DOMAIN: ""
+      COOKIE_SECURE: "false"
+      COOKIE_SAME_SITE: lax
+      REQUEST_BODY_LIMIT: 2mb
+      METRICS_ENABLED: "true"
+      METRICS_TOKEN: local-metrics-token-change-me
+      REQUEST_TIMEOUT_MS: 30000
+      RATE_LIMIT_WINDOW_MS: 900000
+      RATE_LIMIT_MAX_REQUESTS: 500
+      AUTH_RATE_LIMIT_WINDOW_MS: 900000
+      AUTH_RATE_LIMIT_MAX_REQUESTS: 20
+      MAIL_MODE: console
+      MAIL_FROM_NAME: School Management ERP
+      MAIL_FROM_ADDRESS: no-reply@school-erp.local
+      ENABLE_DEV_SEED: "true"
+      DEV_EXPOSE_AUTH_SECRETS: "true"
+      DEV_PARENT_OTP: "123456"
+      LOG_LEVEL: debug
+      LOG_PRETTY: "true"
+      SOCKET_PATH: /socket.io
+      VAPID_PUBLIC_KEY: ""
+      VAPID_PRIVATE_KEY: ""
+      VAPID_SUBJECT: mailto:admin@school-erp.local
+      SMS_DELIVERY_MODE: disabled
+      SMS_WEBHOOK_URL: ""
+      SMS_WEBHOOK_API_KEY: ""
+      SMS_SENDER_ID: SCHOOLERP
+      PAYMENT_PROVIDER: manual
+      PAYMENT_KEY_ID: ""
+      PAYMENT_KEY_SECRET: ""
+      PAYMENT_WEBHOOK_SECRET: ""
+      STORAGE_DRIVER: local
+      PRIVATE_UPLOAD_DIR: /app/private-uploads
+      MAX_DOCUMENT_SIZE_MB: 10
+      MAX_IMPORT_SIZE_MB: 5
+      MAX_IMPORT_ROWS: 500
+      FILE_ACCESS_TOKEN_EXPIRES_SECONDS: 300
+      REPORT_SYNC_ROW_LIMIT: 1000
+      REPORT_MAX_ROWS: 50000
+      REPORT_EXPORT_EXPIRY_HOURS: 24
+      AWS_REGION: ap-south-1
+      AWS_S3_BUCKET: ""
+      AWS_S3_ENDPOINT: ""
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
+      AWS_S3_FORCE_PATH_STYLE: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+      - private_uploads:/app/private-uploads
+    command: npm run dev
+    restart: unless-stopped
+    networks:
+      - school-erp-network
+
+  worker:
+    build:
+      context: ./server
+      target: development
+    container_name: school-erp-worker
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      APP_NAME: School Management ERP Worker
+      APP_VERSION: 1.1.0
+      RELEASE_CHANNEL: development
+      RELEASE_SHA: local-docker
+      RELEASE_BUILD_TIME: local
+      API_PREFIX: /api/v1
+      SERVER_URL: http://server:8000
+      CLIENT_URL: http://localhost:5173
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      TRUST_PROXY: "false"
+      DEFAULT_TIMEZONE: Asia/Kolkata
+      MONGODB_URI: mongodb://mongo:27017/school_management_erp?replicaSet=rs0&directConnection=true
+      MONGODB_DATABASE_NAME: school_management_erp
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: 10000
+      REDIS_URL: redis://redis:6379
+      REDIS_PREFIX: school-erp
+      BULLMQ_NOTIFICATION_CONCURRENCY: 5
+      BULLMQ_OUTBOX_CONCURRENCY: 5
+      BULLMQ_REPORT_CONCURRENCY: 2
+      ACCESS_TOKEN_SECRET: development-access-secret-change-before-production-123456
+      REFRESH_TOKEN_PEPPER: development-refresh-pepper-change-before-production-123456
+      PASSWORD_RESET_PEPPER: development-reset-pepper-change-before-production-123456
+      OTP_PEPPER: development-otp-pepper-change-before-production-123456789
+      MAIL_MODE: console
+      MAIL_FROM_NAME: School Management ERP
+      MAIL_FROM_ADDRESS: no-reply@school-erp.local
+      ENABLE_DEV_SEED: "false"
+      DEV_EXPOSE_AUTH_SECRETS: "false"
+      LOG_LEVEL: debug
+      LOG_PRETTY: "true"
+      SOCKET_PATH: /socket.io
+      STORAGE_DRIVER: local
+      PRIVATE_UPLOAD_DIR: /app/private-uploads
+      REPORT_SYNC_ROW_LIMIT: 1000
+      REPORT_MAX_ROWS: 50000
+      REPORT_EXPORT_EXPIRY_HOURS: 24
+      REQUEST_TIMEOUT_MS: 30000
+      VAPID_PUBLIC_KEY: ""
+      VAPID_PRIVATE_KEY: ""
+      VAPID_SUBJECT: mailto:admin@school-erp.local
+      SMS_DELIVERY_MODE: disabled
+      SMS_WEBHOOK_URL: ""
+      SMS_WEBHOOK_API_KEY: ""
+      SMS_SENDER_ID: SCHOOLERP
+      PAYMENT_PROVIDER: manual
+      PAYMENT_KEY_ID: ""
+      PAYMENT_KEY_SECRET: ""
+      PAYMENT_WEBHOOK_SECRET: ""
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+      - private_uploads:/app/private-uploads
+    command: npm run worker
+    restart: unless-stopped
+    networks:
+      - school-erp-network
+
+  client:
+    build:
+      context: ./client
+      target: development
+    container_name: school-erp-client
+    depends_on:
+      server:
+        condition: service_started
+    environment:
+      VITE_APP_NAME: School Management ERP
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      VITE_SOCKET_URL: http://localhost:8000
+      VITE_SOCKET_PATH: /socket.io
+      VITE_DEFAULT_LANGUAGE: en
+      VITE_SUPPORTED_LANGUAGES: en,hi,mr
+      VITE_ENABLE_PWA: "true"
+      VITE_VAPID_PUBLIC_KEY: ""
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - school-erp-network
+
+volumes:
+  mongo_data:
+  redis_data:
+  private_uploads:
+
+networks:
+  school-erp-network:
+    name: school-erp-network
+    driver: bridge

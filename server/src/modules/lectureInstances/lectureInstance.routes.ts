@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { idParamsSchema } from '../masterData/masterData.validation.js';
+import { extra, generate, list, updateStatus } from './lectureInstance.controller.js';
+import { createExtraLectureSchema, generateLecturesSchema, lectureInstanceListQuerySchema, updateLectureStatusSchema } from './lectureInstance.validation.js';
+export const lectureInstanceRouter = Router();
+lectureInstanceRouter.use(authenticate);
+lectureInstanceRouter.get('/', requirePermissionCode('lecture.view'), validateRequest({ query: lectureInstanceListQuerySchema }), asyncHandler(list));
+lectureInstanceRouter.post('/generate', requirePermissionCode('timetable.manage'), validateRequest({ body: generateLecturesSchema }), asyncHandler(generate));
+lectureInstanceRouter.post('/extra', requirePermissionCode('timetable.manage'), validateRequest({ body: createExtraLectureSchema }), asyncHandler(extra));
+lectureInstanceRouter.patch('/:id/status', requirePermissionCode('lecture.update'), validateRequest({ params: idParamsSchema, body: updateLectureStatusSchema }), asyncHandler(updateStatus));

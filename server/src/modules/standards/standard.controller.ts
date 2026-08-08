@@ -1,0 +1,1 @@
+import { createScopedCrudController } from '../masterData/scopedCrud.controller.js';import { standardService } from './standard.service.js';const c=createScopedCrudController(standardService,'standard');export const listStandards=c.list;export const getStandard=c.get;export const createStandard=c.create;export const updateStandard=c.update;export const archiveStandard=c.archive;

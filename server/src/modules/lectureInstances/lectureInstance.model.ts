@@ -1,0 +1,38 @@
+import { model, Schema, type Types } from 'mongoose';
+export const LECTURE_STATUSES = ['scheduled', 'conducted', 'cancelled', 'missed', 'substituted', 'extra_lecture'] as const;
+export interface LectureInstanceRecord {
+    _id: Types.ObjectId;
+    organisationId: Types.ObjectId;
+    schoolId: Types.ObjectId;
+    branchId: Types.ObjectId;
+    academicYearId: Types.ObjectId;
+    timetableSlotId?: Types.ObjectId;
+    date: Date;
+    standardId: Types.ObjectId;
+    classId: Types.ObjectId;
+    divisionId: Types.ObjectId;
+    subjectId: Types.ObjectId;
+    lecturePeriodId: Types.ObjectId;
+    scheduledTeacherEmployeeId: Types.ObjectId;
+    actualTeacherEmployeeId?: Types.ObjectId;
+    startTime: string;
+    endTime: string;
+    roomLabel?: string;
+    status: typeof LECTURE_STATUSES[number];
+    cancellationReason?: string;
+    remarks?: string;
+    attendanceSessionId?: Types.ObjectId;
+    createdBy?: Types.ObjectId;
+    updatedBy?: Types.ObjectId;
+    isDeleted: boolean;
+    deletedAt?: Date;
+    deletedBy?: Types.ObjectId;
+    createdAt: Date;
+    updatedAt: Date;
+    version: number;
+}
+const schema = new Schema<LectureInstanceRecord>({ organisationId: { type: Schema.Types.ObjectId, required: true, index: true }, schoolId: { type: Schema.Types.ObjectId, required: true, index: true }, branchId: { type: Schema.Types.ObjectId, required: true, index: true }, academicYearId: { type: Schema.Types.ObjectId, required: true, index: true }, timetableSlotId: { type: Schema.Types.ObjectId, ref: 'TimetableSlot', index: true }, date: { type: Date, required: true, index: true }, standardId: { type: Schema.Types.ObjectId, required: true, index: true }, classId: { type: Schema.Types.ObjectId, required: true, index: true }, divisionId: { type: Schema.Types.ObjectId, required: true, index: true }, subjectId: { type: Schema.Types.ObjectId, required: true, index: true }, lecturePeriodId: { type: Schema.Types.ObjectId, required: true, index: true }, scheduledTeacherEmployeeId: { type: Schema.Types.ObjectId, required: true, ref: 'Employee', index: true }, actualTeacherEmployeeId: { type: Schema.Types.ObjectId, ref: 'Employee', index: true }, startTime: { type: String, required: true }, endTime: { type: String, required: true }, roomLabel: { type: String, trim: true, maxlength: 80 }, status: { type: String, enum: LECTURE_STATUSES, default: 'scheduled', index: true }, cancellationReason: { type: String, trim: true, maxlength: 500 }, remarks: { type: String, trim: true, maxlength: 1000 }, attendanceSessionId: { type: Schema.Types.ObjectId, ref: 'AttendanceSession', index: true }, createdBy: Schema.Types.ObjectId, updatedBy: Schema.Types.ObjectId, isDeleted: { type: Boolean, default: false, index: true }, deletedAt: Date, deletedBy: Schema.Types.ObjectId }, { timestamps: true, versionKey: 'version' });
+schema.index({ branchId: 1, academicYearId: 1, timetableSlotId: 1, date: 1 }, { unique: true, partialFilterExpression: { isDeleted: false, timetableSlotId: { $exists: true } } });
+schema.index({ branchId: 1, academicYearId: 1, date: 1, divisionId: 1, lecturePeriodId: 1, isDeleted: 1 });
+schema.index({ branchId: 1, academicYearId: 1, date: 1, scheduledTeacherEmployeeId: 1, lecturePeriodId: 1, isDeleted: 1 });
+export const LectureInstanceModel = model<LectureInstanceRecord>('LectureInstance', schema);

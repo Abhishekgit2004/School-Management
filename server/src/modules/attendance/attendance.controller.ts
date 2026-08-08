@@ -1,0 +1,18 @@
+import type { Request, Response } from 'express';
+import { ApiError } from '../../utils/apiError.js';
+import { createSuccessResponse } from '../../utils/apiResponse.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { attendanceDefaulters, attendanceSummary, consecutiveAbsenceReport, lateComingReport, createAttendanceSession, getAttendanceSession, listAttendanceSessions, missingLectureAttendance, replaceAttendanceEntries, studentAttendanceHistory, submitAttendanceSession } from './attendance.service.js';
+const auth = (r: Request) => { if (!r.auth)
+    throw new ApiError(401, 'Authentication is required'); return r.auth; };
+export const list = async (r: Request, s: Response) => { const x = await listAttendanceSessions(auth(r).userId.toString(), r.query as never); s.json(createSuccessResponse({ message: 'Attendance sessions loaded', data: x.items, meta: x, requestId: r.id })); };
+export const get = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Attendance session loaded', data: await getAttendanceSession(auth(r).userId.toString(), r.params.id), requestId: r.id }));
+export const create = async (r: Request, s: Response) => { const x = await createAttendanceSession(auth(r).userId.toString(), r.body); await recordAudit(r, { action: 'attendance.create', resource: 'attendanceSession', resourceId: String(x?._id), resourceContext: x ?? undefined }); s.status(201).json(createSuccessResponse({ message: 'Attendance draft created', data: x, requestId: r.id })); };
+export const replace = async (r: Request, s: Response) => { const x = await replaceAttendanceEntries(auth(r).userId.toString(), r.params.id, r.body); await recordAudit(r, { action: 'attendance.entries.replace', resource: 'attendanceSession', resourceId: r.params.id, resourceContext: x.session }); s.json(createSuccessResponse({ message: 'Attendance entries updated', data: x, requestId: r.id })); };
+export const submit = async (r: Request, s: Response) => { const x = await submitAttendanceSession(auth(r).userId.toString(), r.params.id); await recordAudit(r, { action: 'attendance.lock', resource: 'attendanceSession', resourceId: String(x._id), resourceContext: x }); s.json(createSuccessResponse({ message: 'Attendance submitted and locked', data: x, requestId: r.id })); };
+export const summary = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Attendance summary generated', data: await attendanceSummary(auth(r).userId.toString(), r.query as never), requestId: r.id }));
+export const defaulters = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Attendance defaulters generated', data: await attendanceDefaulters(auth(r).userId.toString(), r.query as never), requestId: r.id }));
+export const missing = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Lectures missing attendance loaded', data: await missingLectureAttendance(auth(r).userId.toString(), r.query as never), requestId: r.id }));
+export const history = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Student attendance history loaded', data: await studentAttendanceHistory(auth(r).userId.toString(), r.params.studentId, r.query), requestId: r.id }));
+export const lateReport = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Late-coming report generated', data: await lateComingReport(auth(r).userId.toString(), r.query as never), requestId: r.id }));
+export const consecutiveReport = async (r: Request, s: Response) => s.json(createSuccessResponse({ message: 'Consecutive absence report generated', data: await consecutiveAbsenceReport(auth(r).userId.toString(), r.query as never), requestId: r.id }));

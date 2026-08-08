@@ -1,0 +1,83 @@
+services:
+  server:
+    build:
+      context: ./server
+      target: production
+    image: school-management-erp-server:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}
+    env_file: .env.production
+    restart: always
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid
+    ports:
+      - "${SERVER_BIND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/api/v1/operations/readiness"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          memory: 512M
+    networks: [school-erp-production]
+
+  worker:
+    build:
+      context: ./server
+      target: production
+    image: school-management-erp-server:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}
+    env_file: .env.production
+    command: ["node", "dist/worker.js"]
+    restart: always
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          memory: 512M
+    networks: [school-erp-production]
+
+  client:
+    build:
+      context: ./client
+      target: production
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL}
+        VITE_SOCKET_PATH: ${VITE_SOCKET_PATH:-/socket.io}
+        VITE_DEFAULT_LANGUAGE: ${VITE_DEFAULT_LANGUAGE:-en}
+        VITE_SUPPORTED_LANGUAGES: ${VITE_SUPPORTED_LANGUAGES:-en,hi,mr}
+        VITE_ENABLE_PWA: ${VITE_ENABLE_PWA:-true}
+        VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+    image: school-management-erp-client:${APP_VERSION:-1.1.0}-${RELEASE_SHA:-local}
+    restart: always
+    ports:
+      - "${CLIENT_BIND_PORT:-8080}:80"
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    networks: [school-erp-production]
+
+networks:
+  school-erp-production:
+    driver: bridge

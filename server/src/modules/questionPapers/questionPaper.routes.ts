@@ -1,0 +1,10 @@
+import{Router}from'express';import{authenticate}from'../../middlewares/authentication.middleware.js';import{requireAnyPermissionCode,requirePermissionCode}from'../../middlewares/permissionCode.middleware.js';import{validateRequest}from'../../middlewares/validation.middleware.js';import{asyncHandler}from'../../utils/asyncHandler.js';import{idParamsSchema}from'../masterData/masterData.validation.js';import{accessLogs,action,addVersion,create,get,list,trackPrint,update}from'./questionPaper.controller.js';import{createQuestionPaperSchema,createQuestionPaperVersionSchema,printTrackSchema,questionPaperActionSchema,questionPaperListQuerySchema,updateQuestionPaperSchema}from'./questionPaper.validation.js';
+export const questionPaperRouter=Router();questionPaperRouter.use(authenticate);
+questionPaperRouter.get('/',requirePermissionCode('questionPaper.view'),validateRequest({query:questionPaperListQuerySchema}),asyncHandler(list));
+questionPaperRouter.post('/',requirePermissionCode('questionPaper.upload'),validateRequest({body:createQuestionPaperSchema}),asyncHandler(create));
+questionPaperRouter.get('/:id',requirePermissionCode('questionPaper.view'),validateRequest({params:idParamsSchema}),asyncHandler(get));
+questionPaperRouter.patch('/:id',requirePermissionCode('questionPaper.upload'),validateRequest({params:idParamsSchema,body:updateQuestionPaperSchema}),asyncHandler(update));
+questionPaperRouter.post('/:id/versions',requirePermissionCode('questionPaper.upload'),validateRequest({params:idParamsSchema,body:createQuestionPaperVersionSchema}),asyncHandler(addVersion));
+questionPaperRouter.post('/:id/actions',requireAnyPermissionCode('questionPaper.subjectHeadApprove','questionPaper.approve','questionPaper.lock'),validateRequest({params:idParamsSchema,body:questionPaperActionSchema}),asyncHandler(action));
+questionPaperRouter.post('/:id/print-track',requirePermissionCode('questionPaper.view'),validateRequest({params:idParamsSchema,body:printTrackSchema}),asyncHandler(trackPrint));
+questionPaperRouter.get('/:id/access-logs',requirePermissionCode('questionPaper.audit'),validateRequest({params:idParamsSchema}),asyncHandler(accessLogs));

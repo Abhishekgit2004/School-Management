@@ -1,0 +1,3 @@
+import { describe,expect,it } from 'vitest';
+import { signAccessToken,verifyAccessToken } from '../../modules/auth/token.service.js';
+describe('access token service',()=>{it('signs and validates required claims',()=>{const token=signAccessToken({sub:'66a100000000000000000001',sid:'66a200000000000000000001',accountType:'staff',tokenVersion:3});const payload=verifyAccessToken(token);expect(payload.sub).toBe('66a100000000000000000001');expect(payload.tokenVersion).toBe(3);});it('rejects malformed tokens',()=>{expect(()=>verifyAccessToken('invalid.token.value')).toThrow('Access token is invalid or expired');});});

@@ -1,0 +1,11 @@
+import { Router } from 'express'; import { authenticate } from '../../middlewares/authentication.middleware.js'; import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js'; import { validateRequest } from '../../middlewares/validation.middleware.js'; import { asyncHandler } from '../../utils/asyncHandler.js'; import { idParamsSchema } from '../masterData/masterData.validation.js';
+import { corrections, create, list, lock, requestCorrection, reviewCorrection, summary, update } from './staffAttendance.controller.js'; import { correctionRequestSchema, correctionReviewSchema, markStaffAttendanceSchema, staffAttendanceListSchema, updateStaffAttendanceSchema } from './staffAttendance.validation.js';
+export const staffAttendanceRouter = Router(); staffAttendanceRouter.use(authenticate);
+staffAttendanceRouter.get('/reports/summary', requirePermissionCode('staffAttendance.view'), validateRequest({ query: staffAttendanceListSchema }), asyncHandler(summary));
+staffAttendanceRouter.get('/corrections', requirePermissionCode('staffAttendance.correction.request'), validateRequest({ query: staffAttendanceListSchema }), asyncHandler(corrections));
+staffAttendanceRouter.post('/corrections/:id/review', requirePermissionCode('staffAttendance.correction.approve'), validateRequest({ params: idParamsSchema, body: correctionReviewSchema }), asyncHandler(reviewCorrection));
+staffAttendanceRouter.get('/', requirePermissionCode('staffAttendance.view'), validateRequest({ query: staffAttendanceListSchema }), asyncHandler(list));
+staffAttendanceRouter.post('/', requirePermissionCode('staffAttendance.mark'), validateRequest({ body: markStaffAttendanceSchema }), asyncHandler(create));
+staffAttendanceRouter.patch('/:id', requirePermissionCode('staffAttendance.mark'), validateRequest({ params: idParamsSchema, body: updateStaffAttendanceSchema }), asyncHandler(update));
+staffAttendanceRouter.post('/:id/lock', requirePermissionCode('staffAttendance.mark'), validateRequest({ params: idParamsSchema }), asyncHandler(lock));
+staffAttendanceRouter.post('/:id/corrections', requirePermissionCode('staffAttendance.correction.request'), validateRequest({ params: idParamsSchema, body: correctionRequestSchema }), asyncHandler(requestCorrection));

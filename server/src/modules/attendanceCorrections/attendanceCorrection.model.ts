@@ -1,0 +1,33 @@
+import { model, Schema, type Types } from 'mongoose';
+export const ATTENDANCE_CORRECTION_STATUSES = ['pending', 'approved', 'rejected', 'cancelled'] as const;
+export interface AttendanceCorrectionRecord {
+    _id: Types.ObjectId;
+    organisationId: Types.ObjectId;
+    schoolId: Types.ObjectId;
+    branchId: Types.ObjectId;
+    academicYearId: Types.ObjectId;
+    standardId: Types.ObjectId;
+    classId: Types.ObjectId;
+    divisionId: Types.ObjectId;
+    attendanceSessionId: Types.ObjectId;
+    attendanceEntryId: Types.ObjectId;
+    studentId: Types.ObjectId;
+    oldStatus: string;
+    newStatus: string;
+    oldRemarks?: string;
+    newRemarks?: string;
+    reason: string;
+    status: typeof ATTENDANCE_CORRECTION_STATUSES[number];
+    requestedBy: Types.ObjectId;
+    requestedAt: Date;
+    reviewedBy?: Types.ObjectId;
+    reviewedAt?: Date;
+    reviewComment?: string;
+    createdAt: Date;
+    updatedAt: Date;
+    version: number;
+}
+const schema = new Schema<AttendanceCorrectionRecord>({ organisationId: { type: Schema.Types.ObjectId, required: true, index: true }, schoolId: { type: Schema.Types.ObjectId, required: true, index: true }, branchId: { type: Schema.Types.ObjectId, required: true, index: true }, academicYearId: { type: Schema.Types.ObjectId, required: true, index: true }, standardId: { type: Schema.Types.ObjectId, required: true, index: true }, classId: { type: Schema.Types.ObjectId, required: true, index: true }, divisionId: { type: Schema.Types.ObjectId, required: true, index: true }, attendanceSessionId: { type: Schema.Types.ObjectId, required: true, ref: 'AttendanceSession', index: true }, attendanceEntryId: { type: Schema.Types.ObjectId, required: true, ref: 'StudentAttendanceEntry', index: true }, studentId: { type: Schema.Types.ObjectId, required: true, ref: 'Student', index: true }, oldStatus: { type: String, required: true }, newStatus: { type: String, required: true }, oldRemarks: { type: String, trim: true, maxlength: 500 }, newRemarks: { type: String, trim: true, maxlength: 500 }, reason: { type: String, required: true, trim: true, minlength: 5, maxlength: 1000 }, status: { type: String, enum: ATTENDANCE_CORRECTION_STATUSES, default: 'pending', index: true }, requestedBy: { type: Schema.Types.ObjectId, required: true, ref: 'User', index: true }, requestedAt: { type: Date, default: Date.now, index: true }, reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' }, reviewedAt: Date, reviewComment: { type: String, trim: true, maxlength: 1000 } }, { timestamps: true, versionKey: 'version' });
+schema.index({ attendanceEntryId: 1, status: 1 }, { unique: true, partialFilterExpression: { status: 'pending' } });
+schema.index({ branchId: 1, academicYearId: 1, status: 1, requestedAt: -1 });
+export const AttendanceCorrectionModel = model<AttendanceCorrectionRecord>('AttendanceCorrection', schema);

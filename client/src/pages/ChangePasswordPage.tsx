@@ -1,0 +1,10 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import { useChangePasswordMutation } from '@/features/auth/auth.api';
+import { getApiErrorMessage } from '@/utils/apiError';
+const schema=z.object({currentPassword:z.string().min(1),newPassword:z.string().min(10).regex(/[A-Z]/).regex(/[a-z]/).regex(/\d/).regex(/[^A-Za-z0-9]/),confirmPassword:z.string()}).refine((value)=>value.newPassword===value.confirmPassword,{path:['confirmPassword'],message:'Passwords do not match'});
+type Form=z.infer<typeof schema>;
+export const ChangePasswordPage=()=>{const navigate=useNavigate();const [changePassword,{isLoading}]=useChangePasswordMutation();const form=useForm<Form>({resolver:zodResolver(schema)});const submit=async(values:Form)=>{try{await changePassword({currentPassword:values.currentPassword,newPassword:values.newPassword}).unwrap();toast.success('Password changed');navigate('/',{replace:true});}catch(error){toast.error(getApiErrorMessage(error));}};return <div className="mx-auto max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-8"><h1 className="text-2xl font-bold">Change password</h1><p className="mt-2 text-sm text-slate-500">Use at least 10 characters with uppercase, lowercase, number and special character.</p><form onSubmit={form.handleSubmit(submit)} className="mt-7 space-y-5">{[['currentPassword','Current password'],['newPassword','New password'],['confirmPassword','Confirm password']].map(([name,label])=><label key={name} className="block text-sm font-medium">{label}<input type="password" {...form.register(name as keyof Form)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/>{form.formState.errors[name as keyof Form]&&<span className="mt-1 block text-sm text-red-600">{form.formState.errors[name as keyof Form]?.message}</span>}</label>)}<button disabled={isLoading} className="w-full rounded-xl bg-slate-950 px-4 py-3 font-semibold text-white">{isLoading?'Updating…':'Update password'}</button></form></div>;};

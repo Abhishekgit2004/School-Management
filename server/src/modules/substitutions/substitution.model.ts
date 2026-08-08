@@ -1,0 +1,32 @@
+import { model, Schema, type Types } from 'mongoose';
+export const SUBSTITUTION_STATUSES = ['assigned', 'conducted', 'not_conducted', 'cancelled'] as const;
+export interface SubstitutionRecord {
+    _id: Types.ObjectId;
+    organisationId: Types.ObjectId;
+    schoolId: Types.ObjectId;
+    branchId: Types.ObjectId;
+    academicYearId: Types.ObjectId;
+    lectureInstanceId: Types.ObjectId;
+    date: Date;
+    standardId: Types.ObjectId;
+    classId: Types.ObjectId;
+    divisionId: Types.ObjectId;
+    subjectId: Types.ObjectId;
+    lecturePeriodId: Types.ObjectId;
+    originalTeacherEmployeeId: Types.ObjectId;
+    substituteTeacherEmployeeId: Types.ObjectId;
+    subjectMatch: boolean;
+    reason: string;
+    status: typeof SUBSTITUTION_STATUSES[number];
+    remarks?: string;
+    assignedBy: Types.ObjectId;
+    assignedAt: Date;
+    completedAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
+    version: number;
+}
+const schema = new Schema<SubstitutionRecord>({ organisationId: { type: Schema.Types.ObjectId, required: true, index: true }, schoolId: { type: Schema.Types.ObjectId, required: true, index: true }, branchId: { type: Schema.Types.ObjectId, required: true, index: true }, academicYearId: { type: Schema.Types.ObjectId, required: true, index: true }, lectureInstanceId: { type: Schema.Types.ObjectId, required: true, ref: 'LectureInstance', index: true }, date: { type: Date, required: true, index: true }, standardId: { type: Schema.Types.ObjectId, required: true, index: true }, classId: { type: Schema.Types.ObjectId, required: true, index: true }, divisionId: { type: Schema.Types.ObjectId, required: true, index: true }, subjectId: { type: Schema.Types.ObjectId, required: true, index: true }, lecturePeriodId: { type: Schema.Types.ObjectId, required: true, index: true }, originalTeacherEmployeeId: { type: Schema.Types.ObjectId, required: true, ref: 'Employee', index: true }, substituteTeacherEmployeeId: { type: Schema.Types.ObjectId, required: true, ref: 'Employee', index: true }, subjectMatch: { type: Boolean, default: false }, reason: { type: String, required: true, trim: true, minlength: 5, maxlength: 1000 }, status: { type: String, enum: SUBSTITUTION_STATUSES, default: 'assigned', index: true }, remarks: { type: String, trim: true, maxlength: 1000 }, assignedBy: { type: Schema.Types.ObjectId, required: true, ref: 'User' }, assignedAt: { type: Date, default: Date.now }, completedAt: Date }, { timestamps: true, versionKey: 'version' });
+schema.index({ lectureInstanceId: 1, status: 1 });
+schema.index({ branchId: 1, academicYearId: 1, date: 1, status: 1 });
+export const SubstitutionModel = model<SubstitutionRecord>('Substitution', schema);

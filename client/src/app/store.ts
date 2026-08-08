@@ -1,0 +1,10 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { setupListeners } from '@reduxjs/toolkit/query';
+import { authReducer } from '@/features/auth/auth.slice';
+import { authListenerMiddleware } from '@/features/auth/auth.listener';
+import { schoolContextReducer } from '@/features/schoolContext/schoolContext.slice';
+import { baseApi } from '@/services/baseApi';
+export const store=configureStore({ reducer:{ auth:authReducer,schoolContext:schoolContextReducer,[baseApi.reducerPath]:baseApi.reducer }, middleware:(getDefaultMiddleware)=>getDefaultMiddleware().prepend(authListenerMiddleware.middleware).concat(baseApi.middleware), devTools:import.meta.env.DEV });
+setupListeners(store.dispatch);
+export type RootState=ReturnType<typeof store.getState>;
+export type AppDispatch=typeof store.dispatch;

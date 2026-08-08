@@ -1,0 +1,1 @@
+import { createScopedCrudController } from '../masterData/scopedCrud.controller.js';import { divisionService } from './division.service.js';const c=createScopedCrudController(divisionService,'division');export const listDivisions=c.list;export const getDivision=c.get;export const createDivision=c.create;export const updateDivision=c.update;export const archiveDivision=c.archive;

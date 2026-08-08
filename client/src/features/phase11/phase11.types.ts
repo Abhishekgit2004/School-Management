@@ -1,0 +1,16 @@
+export interface ListMeta{page:number;limit:number;total:number}
+export interface WarningItem{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};type:string;severity:string;title:string;description:string;observationDate:string;status:string;correctiveAction?:string;followUpDate?:string}
+export interface DisciplineIncident{_id:string;incidentNumber:string;category:string;incidentDate:string;title:string;description:string;studentIds:Array<string|{displayName:string;enrollmentNumber:string}>;status:string;confidentiality:string;actionTaken?:string;resolution?:string}
+export interface CounsellingSession{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};counsellorEmployeeId:string|{displayName:string;employeeId:string};sessionDate:string;concern:string;parentVisibleSummary?:string;status:string;nextSessionDate?:string}
+export interface Achievement{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};category:string;level:string;title:string;eventName?:string;position?:string;achievementDate:string;status:string}
+export interface SchoolEvent{_id:string;name:string;type:string;description:string;startDate:string;endDate:string;venue:string;parentConsentRequired:boolean;status:string;coordinatorEmployeeId:string|{displayName:string;employeeId:string}}
+export interface EventParticipant{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};consentStatus:string;attendanceStatus:string;position?:string;result?:string}
+export interface Sport{_id:string;name:string;category:string;practiceVenue?:string;status:string}
+export interface SportsTeam{_id:string;name:string;sportId:string|{name:string};coachEmployeeId:string|{displayName:string;employeeId:string};status:string}
+export interface SportsParticipation{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};sportId:string|{name:string};teamId?:string|{name:string};level:string;consentStatus:string;attendancePercentage:number;status:string}
+export interface SportsFixture{_id:string;title:string;type:string;startAt:string;endAt:string;venue:string;status:string;result?:string}
+export interface Vehicle{_id:string;vehicleNumber:string;vehicleType:string;capacity:number;status:string;insuranceExpiry?:string;permitExpiry?:string}
+export interface TransportRoute{_id:string;name:string;code:string;vehicleId:string|{vehicleNumber:string;capacity:number;status:string};driverEmployeeId:string|{displayName:string;employeeId:string};startTime:string;endTime:string;status:string}
+export interface TransportStop{_id:string;routeId:string;name:string;sequence:number;pickupTime:string;dropTime:string;monthlyFeeMinor:number;status:string}
+export interface StudentTransportAssignment{_id:string;studentId:string|{displayName:string;enrollmentNumber:string};routeId:string|{name:string;code:string};pickupStopId:string|{name:string;pickupTime:string};dropStopId:string|{name:string;dropTime:string};monthlyFeeMinor:number;status:string}
+export interface TransportSummary{vehicles:number;routes:number;students:number;maintenance:number;openIncidents:number;expiringDocuments:number}

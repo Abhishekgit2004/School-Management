@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermissionCode } from '../../middlewares/permissionCode.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { idParamsSchema } from '../masterData/masterData.validation.js';
+import { cancel, create, list, review } from './attendanceCorrection.controller.js';
+import { correctionListQuerySchema, createCorrectionSchema, reviewCorrectionSchema } from './attendanceCorrection.validation.js';
+export const attendanceCorrectionRouter = Router();
+attendanceCorrectionRouter.use(authenticate);
+attendanceCorrectionRouter.get('/', requirePermissionCode('attendance.correction.request'), validateRequest({ query: correctionListQuerySchema }), asyncHandler(list));
+attendanceCorrectionRouter.post('/', requirePermissionCode('attendance.correction.request'), validateRequest({ body: createCorrectionSchema }), asyncHandler(create));
+attendanceCorrectionRouter.post('/:id/review', requirePermissionCode('attendance.correction.approve'), validateRequest({ params: idParamsSchema, body: reviewCorrectionSchema }), asyncHandler(review));
+attendanceCorrectionRouter.post('/:id/cancel', requirePermissionCode('attendance.correction.request'), validateRequest({ params: idParamsSchema }), asyncHandler(cancel));

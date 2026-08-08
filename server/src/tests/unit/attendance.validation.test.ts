@@ -1,0 +1,5 @@
+import { describe, expect, it } from 'vitest';
+import { createAttendanceSessionSchema } from '../../modules/attendance/attendance.validation.js';
+import { DEV_IDS } from '../../seed/seed.constants.js';
+const base = { organisationId: DEV_IDS.organisationId, schoolId: DEV_IDS.schoolId, branchId: DEV_IDS.branchId, academicYearId: DEV_IDS.academicYearId, date: '2026-08-03', standardId: DEV_IDS.standardId, classId: DEV_IDS.classId, divisionId: DEV_IDS.divisionId, entries: [{ studentId: DEV_IDS.studentId, status: 'present' as const }] };
+describe('attendance validation', () => { it('accepts complete daily attendance', () => { const x = createAttendanceSessionSchema.parse({ ...base, type: 'daily' }); expect(x.date).toBeInstanceOf(Date); expect(x.entries).toHaveLength(1); }); it('requires a lecture instance for lecture attendance', () => { expect(createAttendanceSessionSchema.safeParse({ ...base, type: 'lecture' }).success).toBe(false); }); it('rejects duplicate student rows', () => { expect(createAttendanceSessionSchema.safeParse({ ...base, type: 'daily', entries: [base.entries[0], base.entries[0]] }).success).toBe(false); }); });

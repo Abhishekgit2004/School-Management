@@ -1,0 +1,34 @@
+import { model, Schema, type Types } from 'mongoose';
+export const TIMETABLE_STATUSES = ['draft', 'published', 'archived'] as const;
+export interface TimetableSlotRecord {
+    _id: Types.ObjectId;
+    organisationId: Types.ObjectId;
+    schoolId: Types.ObjectId;
+    branchId: Types.ObjectId;
+    academicYearId: Types.ObjectId;
+    standardId: Types.ObjectId;
+    classId: Types.ObjectId;
+    divisionId: Types.ObjectId;
+    subjectId: Types.ObjectId;
+    lecturePeriodId: Types.ObjectId;
+    teacherAssignmentId: Types.ObjectId;
+    teacherEmployeeId: Types.ObjectId;
+    dayOfWeek: number;
+    roomLabel?: string;
+    effectiveFrom: Date;
+    effectiveUntil?: Date;
+    status: typeof TIMETABLE_STATUSES[number];
+    createdBy?: Types.ObjectId;
+    updatedBy?: Types.ObjectId;
+    isDeleted: boolean;
+    deletedAt?: Date;
+    deletedBy?: Types.ObjectId;
+    createdAt: Date;
+    updatedAt: Date;
+    version: number;
+}
+const schema = new Schema<TimetableSlotRecord>({ organisationId: { type: Schema.Types.ObjectId, required: true, index: true }, schoolId: { type: Schema.Types.ObjectId, required: true, index: true }, branchId: { type: Schema.Types.ObjectId, required: true, index: true }, academicYearId: { type: Schema.Types.ObjectId, required: true, index: true }, standardId: { type: Schema.Types.ObjectId, required: true, index: true }, classId: { type: Schema.Types.ObjectId, required: true, index: true }, divisionId: { type: Schema.Types.ObjectId, required: true, index: true }, subjectId: { type: Schema.Types.ObjectId, required: true, ref: 'Subject', index: true }, lecturePeriodId: { type: Schema.Types.ObjectId, required: true, ref: 'LecturePeriod', index: true }, teacherAssignmentId: { type: Schema.Types.ObjectId, required: true, ref: 'TeacherAssignment', index: true }, teacherEmployeeId: { type: Schema.Types.ObjectId, required: true, ref: 'Employee', index: true }, dayOfWeek: { type: Number, required: true, min: 1, max: 7, index: true }, roomLabel: { type: String, trim: true, maxlength: 80 }, effectiveFrom: { type: Date, required: true }, effectiveUntil: Date, status: { type: String, enum: TIMETABLE_STATUSES, default: 'draft', index: true }, createdBy: Schema.Types.ObjectId, updatedBy: Schema.Types.ObjectId, isDeleted: { type: Boolean, default: false, index: true }, deletedAt: Date, deletedBy: Schema.Types.ObjectId }, { timestamps: true, versionKey: 'version' });
+schema.index({ branchId: 1, academicYearId: 1, divisionId: 1, dayOfWeek: 1, lecturePeriodId: 1, isDeleted: 1 });
+schema.index({ branchId: 1, academicYearId: 1, teacherEmployeeId: 1, dayOfWeek: 1, lecturePeriodId: 1, isDeleted: 1 });
+schema.index({ branchId: 1, academicYearId: 1, roomLabel: 1, dayOfWeek: 1, lecturePeriodId: 1, isDeleted: 1 });
+export const TimetableSlotModel = model<TimetableSlotRecord>('TimetableSlot', schema);

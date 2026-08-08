@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { authenticate } from '../../middlewares/authentication.middleware.js';
+import { requirePermission } from '../../middlewares/permission.middleware.js';
+import { validateRequest } from '../../middlewares/validation.middleware.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { deleteAssignment, getAssignmentsForUser, getRoles, patchRole, postAssignment, postRole } from './role.controller.js';
+import { assignRoleSchema, createRoleSchema, updateRoleSchema } from './role.validation.js';
+const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+export const roleRouter = Router();
+roleRouter.use(authenticate);
+roleRouter.get('/', requirePermission('role.view'), asyncHandler(getRoles));
+roleRouter.post('/', requirePermission('role.manage'), validateRequest({ body: createRoleSchema }), asyncHandler(postRole));
+roleRouter.patch('/:roleId', requirePermission('role.manage'), validateRequest({ params: z.object({ roleId: objectId }), body: updateRoleSchema }), asyncHandler(patchRole));
+roleRouter.post('/assignments', requirePermission('role.assign'), validateRequest({ body: assignRoleSchema }), asyncHandler(postAssignment));
+roleRouter.get('/assignments/user/:userId', requirePermission('role.view'), validateRequest({ params: z.object({ userId: objectId }) }), asyncHandler(getAssignmentsForUser));
+roleRouter.delete('/assignments/:assignmentId', requirePermission('role.assign'), validateRequest({ params: z.object({ assignmentId: objectId }) }), asyncHandler(deleteAssignment));

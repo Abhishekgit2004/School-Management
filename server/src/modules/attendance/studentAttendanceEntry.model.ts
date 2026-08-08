@@ -1,0 +1,32 @@
+import { model, Schema, type Types } from 'mongoose';
+export const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'half_day', 'approved_leave', 'medical_leave', 'school_activity', 'holiday'] as const;
+export interface StudentAttendanceEntryRecord {
+    _id: Types.ObjectId;
+    organisationId: Types.ObjectId;
+    schoolId: Types.ObjectId;
+    branchId: Types.ObjectId;
+    academicYearId: Types.ObjectId;
+    attendanceSessionId: Types.ObjectId;
+    studentId: Types.ObjectId;
+    studentEnrollmentId: Types.ObjectId;
+    date: Date;
+    standardId: Types.ObjectId;
+    classId: Types.ObjectId;
+    divisionId: Types.ObjectId;
+    subjectId?: Types.ObjectId;
+    status: typeof ATTENDANCE_STATUSES[number];
+    remarks?: string;
+    isLocked: boolean;
+    lockedAt?: Date;
+    lockedBy?: Types.ObjectId;
+    createdBy?: Types.ObjectId;
+    updatedBy?: Types.ObjectId;
+    createdAt: Date;
+    updatedAt: Date;
+    version: number;
+}
+const schema = new Schema<StudentAttendanceEntryRecord>({ organisationId: { type: Schema.Types.ObjectId, required: true, index: true }, schoolId: { type: Schema.Types.ObjectId, required: true, index: true }, branchId: { type: Schema.Types.ObjectId, required: true, index: true }, academicYearId: { type: Schema.Types.ObjectId, required: true, index: true }, attendanceSessionId: { type: Schema.Types.ObjectId, required: true, ref: 'AttendanceSession', index: true }, studentId: { type: Schema.Types.ObjectId, required: true, ref: 'Student', index: true }, studentEnrollmentId: { type: Schema.Types.ObjectId, required: true, ref: 'StudentEnrollment', index: true }, date: { type: Date, required: true, index: true }, standardId: { type: Schema.Types.ObjectId, required: true, index: true }, classId: { type: Schema.Types.ObjectId, required: true, index: true }, divisionId: { type: Schema.Types.ObjectId, required: true, index: true }, subjectId: { type: Schema.Types.ObjectId, ref: 'Subject', index: true }, status: { type: String, enum: ATTENDANCE_STATUSES, required: true, index: true }, remarks: { type: String, trim: true, maxlength: 500 }, isLocked: { type: Boolean, default: false, index: true }, lockedAt: Date, lockedBy: Schema.Types.ObjectId, createdBy: Schema.Types.ObjectId, updatedBy: Schema.Types.ObjectId }, { timestamps: true, versionKey: 'version' });
+schema.index({ attendanceSessionId: 1, studentId: 1 }, { unique: true });
+schema.index({ branchId: 1, academicYearId: 1, studentId: 1, date: 1, status: 1 });
+schema.index({ branchId: 1, academicYearId: 1, divisionId: 1, date: 1, status: 1 });
+export const StudentAttendanceEntryModel = model<StudentAttendanceEntryRecord>('StudentAttendanceEntry', schema);

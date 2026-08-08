@@ -1,0 +1,11 @@
+Test ID,Area,Role,Precondition,Steps,Expected Result,Priority,Status,Evidence
+UAT-01,Authentication,Principal,Active seeded account,"Login; refresh page; review sessions; revoke another session",Access persists through rotation and revoked session cannot refresh,P0,Not Run,
+UAT-02,Parent access,Parent,Parent mapped to multiple children,"OTP login; switch child; open attendance/results/fees",Only mapped and permitted child data appears,P0,Not Run,
+UAT-03,Admissions,Office Admin,Approved class and division,"Create application; submit; approve; enrol",Student/enrollment/guardian/account records commit atomically,P0,Not Run,
+UAT-04,Attendance,Teacher and Principal,Active division enrollment,"Mark; submit; attempt edit; request correction; approve",Locked attendance cannot be silently edited,P0,Not Run,
+UAT-05,Examinations,Exam roles,Published exam schedules,"Upload paper; approve stages; enter/lock marks; publish result",Paper stays restricted and parent sees only published result,P0,Not Run,
+UAT-06,Finance,Accountant and Principal,Student invoice exists,"Collect partial payment; retry idempotency key; request refund; approve",No duplicate receipt; balances and audit remain correct,P0,Not Run,
+UAT-07,Payroll,HR and Principal,Attendance and salary assignment exist,"Calculate; finalise; mark paid; download slip",Finalised payroll is immutable and employee sees own slip,P1,Not Run,
+UAT-08,Communication,Teacher and Parent,Parent language preference set,"Publish homework and trilingual notice",Correct language and mapped-child attachments are delivered,P1,Not Run,
+UAT-09,Transport,Transport Manager and Parent,Route and vehicle configured,"Assign child; create delay incident",Capacity is enforced and only affected parent is notified,P1,Not Run,
+UAT-10,Operations,Technical Admin,Staging deployed,"Check release/readiness/metrics; run smoke/e2e/k6",Release SHA matches and all quality thresholds pass,P0,Not Run,

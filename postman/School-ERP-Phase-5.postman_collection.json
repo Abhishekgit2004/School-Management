@@ -1,0 +1,1169 @@
+{
+  "info": {
+    "name": "School ERP Phase 5",
+    "description": "Authentication, timetable, lecture tracking, attendance locking, corrections, reports, and substitute teachers. Run in order after the development seed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Principal Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{principalEmail}}\",\n  \"password\": \"{{principalPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Principal login succeeds', () => pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('principalToken',json.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teacher Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/staff/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "staff",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{teacherEmail}}\",\n  \"password\": \"{{teacherPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher login succeeds', () => pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('teacherToken',json.data.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Timetable and Lectures",
+      "item": [
+        {
+          "name": "List Teacher Timetable",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/timetable?academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "timetable"
+              ],
+              "query": [
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Timetable is visible', () => pm.response.to.have.status(200));",
+                  "pm.test('Seeded slot exists', () => pm.expect(pm.response.json().data.some(x => x._id === pm.environment.get('timetableSlotId'))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Timetable Coverage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/timetable/coverage?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "timetable",
+                "coverage"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Coverage loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Seeded Lecture",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecture-instances?fromDate=2026-08-03&toDate=2026-08-03",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecture-instances"
+              ],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "2026-08-03"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-08-03"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Lecture list loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Available Substitute Teachers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/substitutions/available/{{lectureInstanceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "substitutions",
+                "available",
+                "{{lectureInstanceId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Availability loads', () => pm.response.to.have.status(200));",
+                  "pm.test('Backup teacher is available', () => pm.expect(pm.response.json().data.some(x => x.teacher._id === pm.environment.get('substituteTeacherEmployeeId'))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Attendance Locking",
+      "item": [
+        {
+          "name": "Create Lecture Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organisationId\": \"{{organisationId}}\",\n  \"schoolId\": \"{{schoolId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"academicYearId\": \"{{academicYearId}}\",\n  \"type\": \"lecture\",\n  \"date\": \"2026-08-03\",\n  \"standardId\": \"{{standardId}}\",\n  \"classId\": \"{{classId}}\",\n  \"divisionId\": \"{{divisionId}}\",\n  \"lectureInstanceId\": \"{{lectureInstanceId}}\",\n  \"entries\": [\n    {\n      \"studentId\": \"{{studentId}}\",\n      \"status\": \"absent\",\n      \"remarks\": \"Marked absent for correction workflow test\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Attendance draft created', () => pm.response.to.have.status(201));",
+                  "const json=pm.response.json(); pm.environment.set('attendanceSessionId',json.data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Attendance and Save Entry",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceSessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "{{attendanceSessionId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Attendance details load', () => pm.response.to.have.status(200));",
+                  "const json=pm.response.json(); pm.environment.set('attendanceEntryId',json.data.entries[0]._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit and Lock Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceSessionId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "{{attendanceSessionId}}",
+                "submit"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Attendance locks', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is locked', () => pm.expect(pm.response.json().data.status).to.eql('locked'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Direct Edit Must Fail",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceSessionId}}/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "{{attendanceSessionId}}",
+                "entries"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"studentId\": \"{{studentId}}\",\n      \"status\": \"present\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Locked attendance rejects silent edit', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Attendance Correction",
+      "item": [
+        {
+          "name": "Request Correction as Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance-corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance-corrections"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendanceEntryId\": \"{{attendanceEntryId}}\",\n  \"newStatus\": \"present\",\n  \"reason\": \"Student was present and the signed class register was verified\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Correction requested', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('attendanceCorrectionId',pm.response.json().data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve Correction as Principal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance-corrections/{{attendanceCorrectionId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance-corrections",
+                "{{attendanceCorrectionId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"comment\": \"Verified against the signed class register\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Correction approved', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is approved', () => pm.expect(pm.response.json().data.status).to.eql('approved'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Corrected Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceSessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "{{attendanceSessionId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Corrected attendance loads', () => pm.response.to.have.status(200));",
+                  "pm.test('Entry is now present', () => pm.expect(pm.response.json().data.entries[0].status).to.eql('present'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Attendance Reports",
+      "item": [
+        {
+          "name": "Attendance Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/reports/summary?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}&fromDate=2026-08-01&toDate=2026-08-31&warningPercentage=75&criticalPercentage=60",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "reports",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "2026-08-01"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-08-31"
+                },
+                {
+                  "key": "warningPercentage",
+                  "value": "75"
+                },
+                {
+                  "key": "criticalPercentage",
+                  "value": "60"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Summary loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendance Defaulters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/reports/defaulters?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}&fromDate=2026-08-01&toDate=2026-08-31&warningPercentage=75&criticalPercentage=60",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "reports",
+                "defaulters"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "2026-08-01"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-08-31"
+                },
+                {
+                  "key": "warningPercentage",
+                  "value": "75"
+                },
+                {
+                  "key": "criticalPercentage",
+                  "value": "60"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Defaulters load', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Late Coming",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/reports/late-coming?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}&fromDate=2026-08-01&toDate=2026-08-31&minimumDays=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "reports",
+                "late-coming"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "2026-08-01"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-08-31"
+                },
+                {
+                  "key": "minimumDays",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Late-coming report loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consecutive Absence",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/reports/consecutive-absence?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}&fromDate=2026-08-01&toDate=2026-08-31&minimumDays=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "reports",
+                "consecutive-absence"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "2026-08-01"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-08-31"
+                },
+                {
+                  "key": "minimumDays",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Consecutive absence report loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendance Not Marked",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "X-Organisation-Id",
+                "value": "{{organisationId}}"
+              },
+              {
+                "key": "X-School-Id",
+                "value": "{{schoolId}}"
+              },
+              {
+                "key": "X-Branch-Id",
+                "value": "{{branchId}}"
+              },
+              {
+                "key": "X-Academic-Year-Id",
+                "value": "{{academicYearId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/reports/missing?organisationId={{organisationId}}&schoolId={{schoolId}}&branchId={{branchId}}&academicYearId={{academicYearId}}&date=2026-08-03",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "reports",
+                "missing"
+              ],
+              "query": [
+                {
+                  "key": "organisationId",
+                  "value": "{{organisationId}}"
+                },
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-08-03"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Missing attendance report loads', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+import { Types } from 'mongoose';
+import { connectDatabase, disconnectDatabase } from '../config/database.js';
+import { logger } from '../config/logger.js';
+import { ExamCycleModel, ExamScheduleModel } from '../modules/examinations/examination.model.js';
+import { MarksheetModel } from '../modules/marks/marks.model.js';
+import { QuestionPaperModel } from '../modules/questionPapers/questionPaper.model.js';
+import { DEV_IDS } from './seed.constants.js';
+const id=(v:string)=>new Types.ObjectId(v);
+export const seedPhase8=async()=>{
+  const tenant={organisationId:id(DEV_IDS.organisationId),schoolId:id(DEV_IDS.schoolId),branchId:id(DEV_IDS.branchId),academicYearId:id(DEV_IDS.academicYearId)};
+  await ExamCycleModel.updateOne({_id:id(DEV_IDS.examCycleId)},{$set:{...tenant,termId:id(DEV_IDS.termId),name:'Term 1 Examination',code:'T1-2026',examType:'term_examination',standardIds:[id(DEV_IDS.standardId)],divisionIds:[id(DEV_IDS.divisionId)],startDate:new Date('2026-08-20T00:00:00.000Z'),endDate:new Date('2026-08-28T23:59:59.000Z'),resultPublicationDate:new Date('2026-09-05T00:00:00.000Z'),gradeRules:[{minimumPercentage:90,grade:'A+'},{minimumPercentage:80,grade:'A'},{minimumPercentage:70,grade:'B+'},{minimumPercentage:60,grade:'B'},{minimumPercentage:50,grade:'C'},{minimumPercentage:35,grade:'D'},{minimumPercentage:0,grade:'F'}],status:'published',publishedAt:new Date('2026-08-04T09:00:00.000Z'),publishedBy:id(DEV_IDS.principalUserId),createdBy:id(DEV_IDS.principalUserId),isDeleted:false}},{upsert:true});
+  await ExamScheduleModel.updateOne({_id:id(DEV_IDS.examScheduleId)},{$set:{...tenant,examCycleId:id(DEV_IDS.examCycleId),termId:id(DEV_IDS.termId),standardId:id(DEV_IDS.standardId),classId:id(DEV_IDS.classId),divisionId:id(DEV_IDS.divisionId),subjectId:id(DEV_IDS.subjectId),examDate:new Date('2026-08-20T00:00:00.000Z'),startTime:'09:00',endTime:'11:00',room:'Room 101',maximumMarks:100,passingMarks:35,theoryMaximumMarks:80,practicalMaximumMarks:0,internalMaximumMarks:20,status:'published',instructions:'Bring the hall ticket and school ID card.',publishedAt:new Date('2026-08-04T09:05:00.000Z'),publishedBy:id(DEV_IDS.principalUserId),createdBy:id(DEV_IDS.principalUserId),isDeleted:false}},{upsert:true});
+  await QuestionPaperModel.updateOne({_id:id(DEV_IDS.questionPaperId)},{$set:{...tenant,examCycleId:id(DEV_IDS.examCycleId),examScheduleId:id(DEV_IDS.examScheduleId),standardId:id(DEV_IDS.standardId),classId:id(DEV_IDS.classId),divisionId:id(DEV_IDS.divisionId),subjectId:id(DEV_IDS.subjectId),title:'Mathematics Term 1 Question Paper',releaseAt:new Date('2026-08-20T08:45:00.000Z'),status:'draft',currentVersionNumber:0,approvalHistory:[],createdBy:id(DEV_IDS.teacherUserId),isDeleted:false}},{upsert:true});
+  await MarksheetModel.updateOne({_id:id(DEV_IDS.marksheetId)},{$set:{...tenant,examCycleId:id(DEV_IDS.examCycleId),examScheduleId:id(DEV_IDS.examScheduleId),standardId:id(DEV_IDS.standardId),classId:id(DEV_IDS.classId),divisionId:id(DEV_IDS.divisionId),subjectId:id(DEV_IDS.subjectId),teacherEmployeeId:id(DEV_IDS.teacherEmployeeId),status:'draft',createdBy:id(DEV_IDS.teacherUserId),isDeleted:false}},{upsert:true});
+};
+if(process.argv[1]?.endsWith('phase8.seed.ts')){await connectDatabase();try{await seedPhase8();logger.info('Phase 8 development fixtures seeded')}finally{await disconnectDatabase()}}
